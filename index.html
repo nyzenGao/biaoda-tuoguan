@@ -1,0 +1,2284 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+
+<title>表达训练场</title>
+<style>
+:root{
+  --g900:#1f3d35;--g700:#2e5b4f;--g500:#4a7c6b;--g300:#8fb5a6;--g100:#e8f1ec;--g50:#f4f8f5;
+  --bg:#f7f9f7;--card:#fff;--ink:#1f2d28;--sub:#5b6b64;--faint:#93a39b;--line:#e2e9e5;
+  --rec:#d9483f;--rec-soft:#fdf0ef;--warn:#b57b1a;--warn-soft:#fdf6e7;
+  --shadow:0 2px 14px rgba(31,61,53,.05);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0;background:var(--bg);color:var(--ink);
+ font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei","Helvetica Neue",Arial,sans-serif;
+ font-size:15px;line-height:1.55;-webkit-font-smoothing:antialiased}
+button,input,textarea,select{font-family:inherit;font-size:inherit;color:inherit}
+button{cursor:pointer;border:none;background:none}
+#app{max-width:520px;margin:0 auto;min-height:100vh;padding-bottom:calc(78px + env(safe-area-inset-bottom))}
+header.top{position:sticky;top:0;z-index:20;background:rgba(255,255,255,.96);backdrop-filter:blur(10px);
+ border-bottom:1px solid var(--line);padding:12px 16px;display:flex;align-items:center;gap:9px}
+.bmark{width:26px;height:26px;border:1.5px solid var(--g500);border-radius:7px;transform:rotate(45deg);display:grid;place-items:center;flex:0 0 auto}
+.bmark i{display:block;width:8px;height:8px;background:var(--g500);border-radius:2px}
+header.top .bt{font-size:13px;font-weight:700;color:var(--g700);letter-spacing:.2px}
+header.top .pg{margin-left:auto;font-size:11px;color:var(--faint);font-variant-numeric:tabular-nums}
+header.top .set{width:30px;height:30px;border-radius:8px;display:grid;place-items:center;color:var(--g700);font-size:16px;margin-left:6px}
+main{padding:18px 16px 10px}
+.view{display:none}.view.on{display:block}
+.hero{text-align:center;padding:10px 4px 22px}
+.hero .kicker{font-size:12px;font-weight:700;color:var(--g500);letter-spacing:2px;margin-bottom:12px}
+.hero h1{font-size:26px;line-height:1.35;color:var(--g900);margin:0;font-weight:800;letter-spacing:-.6px}
+.hero p{font-size:12px;color:var(--faint);margin:12px 0 0}
+.train{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px 17px;margin-bottom:12px;box-shadow:var(--shadow);width:100%;text-align:left;display:block}
+.train .th{display:flex;align-items:baseline;gap:9px}
+.train .tn{font-size:17px;font-weight:750;color:var(--g900);letter-spacing:-.3px}
+.train .tc{font-size:11px;color:var(--g500);background:var(--g100);padding:2px 8px;border-radius:6px;font-weight:600}
+.train .td{font-size:12px;color:var(--sub);margin:6px 0 14px}
+.train .demo{display:flex;align-items:center;gap:10px;background:var(--g50);border-radius:10px;padding:10px 12px}
+.demo .ds{font-size:22px;font-weight:800;color:var(--g700);line-height:1;font-variant-numeric:tabular-nums}
+.demo .ds small{font-size:10px;font-weight:600;margin-left:2px}
+.demo .dt{font-size:10.5px;color:var(--faint);line-height:1.4;flex:1}
+.wave{display:flex;align-items:center;gap:2px;height:22px}
+.wave i{display:block;width:2.5px;background:var(--g300);border-radius:2px}
+.train .go{float:right;font-size:11px;color:var(--g500);font-weight:600;margin-top:10px}
+.page-h{padding:4px 2px 16px;border-bottom:1px solid var(--line);margin-bottom:16px}
+.page-h h2{font-size:24px;color:var(--g900);margin:0;font-weight:800;letter-spacing:-.6px}
+.page-h h2 em{font-style:normal;font-size:15px;color:var(--faint);font-weight:600;margin-left:6px}
+.page-h p{font-size:12px;color:var(--sub);margin:8px 0 0}
+.back{font-size:12px;color:var(--g500);font-weight:600;margin-bottom:14px;display:inline-block}
+.catlist{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.catcard{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 13px;box-shadow:var(--shadow);text-align:left;min-height:88px}
+.catcard .cn{font-size:13.5px;font-weight:700;color:var(--g900)}
+.catcard .cc{font-size:10.5px;color:var(--g500);margin-top:3px}
+.catcard .cd{font-size:11px;color:var(--faint);margin-top:8px;line-height:1.4}
+.topic{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:13px 14px;margin-bottom:9px;box-shadow:var(--shadow);width:100%;text-align:left;display:block}
+.topic .tt{font-size:13.5px;font-weight:650;color:var(--ink);line-height:1.45}
+.topic .tbg{font-size:11px;color:var(--faint);margin-top:6px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.topic .tm{display:flex;gap:7px;margin-top:9px;flex-wrap:wrap}
+.topic .tm span{font-size:10.5px;color:var(--sub);background:var(--g50);padding:2px 7px;border-radius:5px}
+.topic .tm span.b{color:var(--g500);background:var(--g100)}
+.prac-h{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 15px;box-shadow:var(--shadow);margin-bottom:12px}
+.task-card{background:var(--g50);border:1px solid var(--line);border-radius:11px;padding:13px 14px}
+.task-label{font-size:10.5px;color:var(--g500);font-weight:700;letter-spacing:.5px;margin-bottom:5px}
+.task-card p{margin:0 0 13px;font-size:12.5px;line-height:1.75;color:var(--ink)}
+.task-card p.last{margin-bottom:0;font-weight:650;color:var(--g900)}
+.task-card p.trigger{margin:0 0 13px;padding:9px 11px;background:#fff;border-left:3px solid var(--g700);border-radius:0 7px 7px 0;font-weight:650;color:var(--g900)}
+.gapbox{margin:12px 0 0;padding:11px 12px;background:#fdf6ec;border:1px solid #ecd9b8;border-radius:9px;font-size:12px;line-height:1.7;color:#6b4a12}
+.gapbox b{color:#8a5a0b}
+.gap-note{margin-top:6px;font-size:11px;color:#9a7a4a}
+.timer.warn{color:#b57b1a!important}.timer.over{color:#d9483f!important}
+.prac-h .meta{display:flex;gap:7px;margin-top:11px;flex-wrap:wrap}
+.prac-h .meta span{font-size:10.5px;color:var(--sub);background:var(--g50);padding:3px 8px;border-radius:6px}
+.prev{background:var(--warn-soft);border:1px solid #f0e0b8;border-radius:10px;padding:10px 12px;margin-bottom:12px;font-size:11.5px;color:#8a5f12;line-height:1.6}
+.fold{border:1px solid var(--line);border-radius:11px;background:var(--card);margin-bottom:10px;overflow:hidden}
+.fold>button{width:100%;display:flex;justify-content:space-between;align-items:center;padding:11px 13px;font-size:12.5px;font-weight:650;color:var(--g700);text-align:left}
+.fold .arrow{color:var(--faint);font-size:11px;transition:transform .2s}
+.fold.open .arrow{transform:rotate(90deg)}
+.fold-body{display:none;padding:0 13px 13px;border-top:1px solid var(--line)}
+.fold.open .fold-body{display:block;padding-top:11px}
+.fold-body ul{margin:0;padding-left:17px}.fold-body li{font-size:12px;color:var(--sub);margin-bottom:6px}
+.fold-body .fw{font-size:11px;color:var(--faint);margin:0 0 9px}
+.prompt-pre{white-space:pre-wrap;word-break:break-word;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:10.5px;line-height:1.6;color:var(--sub);margin:0;max-height:340px;overflow-y:auto}
+.timer-row{display:flex;align-items:baseline;justify-content:space-between;padding:3px 2px 10px}
+.timer{font-size:29px;font-weight:750;font-variant-numeric:tabular-nums;letter-spacing:-1px;color:var(--g900)}
+.timer.rec{color:var(--rec)}
+.counter{font-size:11.5px;color:var(--sub);font-variant-numeric:tabular-nums}
+.rec-btn{width:100%;height:50px;border-radius:13px;background:var(--g700);color:#fff;font-size:14px;font-weight:650;display:flex;align-items:center;justify-content:center;gap:9px;box-shadow:0 5px 14px rgba(46,91,79,.18)}
+.rec-btn .dot{width:10px;height:10px;border-radius:50%;background:#fff}
+.rec-btn.on{background:var(--rec);box-shadow:none}
+.rec-btn.on .dot{border-radius:2px;animation:blink 1s infinite}
+@keyframes blink{50%{opacity:.25}}
+.rec-btn:disabled{background:#c3ccc7;box-shadow:none;cursor:not-allowed}
+.rec-hint{font-size:10.5px;color:var(--faint);text-align:center;margin:8px 2px 13px;line-height:1.5}
+textarea.transcript{width:100%;min-height:122px;border:1px solid var(--line);border-radius:11px;background:#fff;padding:12px 13px;font-size:13.5px;line-height:1.7;resize:vertical;outline:none}
+textarea.transcript:focus{border-color:var(--g300);box-shadow:0 0 0 3px var(--g100)}
+.checks{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 14px}
+.chk{font-size:10.5px;padding:3px 8px;border-radius:6px;background:#f0f3f1;color:var(--sub)}
+.chk.ok{background:var(--g100);color:var(--g700)}.chk.no{background:var(--rec-soft);color:#b93b32}
+.primary{width:100%;height:48px;border-radius:12px;background:var(--g700);color:#fff;font-weight:650;font-size:14px;box-shadow:0 5px 14px rgba(46,91,79,.18)}
+.primary:disabled{background:#c3ccc7;box-shadow:none;cursor:not-allowed}
+.loading{display:flex;align-items:center;justify-content:center;gap:8px;color:var(--sub);font-size:12.5px;padding:22px 0}
+.spin{width:15px;height:15px;border:2px solid var(--line);border-top-color:var(--g500);border-radius:50%;animation:sp .7s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+.result{margin-top:18px;border-top:1px solid var(--line);padding-top:16px}
+.score-hero{display:flex;align-items:center;gap:14px;background:var(--g50);border:1px solid var(--line);border-radius:13px;padding:14px 15px;margin-bottom:16px}
+.score-hero .big{font-size:36px;font-weight:800;color:var(--g700);line-height:1;font-variant-numeric:tabular-nums}
+.score-hero .big small{font-size:12px;font-weight:600;margin-left:2px}
+.grade{font-size:10.5px;color:var(--g700);background:var(--g100);border-radius:6px;padding:3px 8px;font-weight:700}
+.score-hero .wave{height:30px;margin-left:auto}.score-hero .wave i{width:3px;background:var(--g300)}
+.verdict{font-size:12px;color:var(--sub);margin:0 0 14px}
+.score-grid{display:grid;gap:9px;margin-bottom:16px}
+.score-row{display:grid;grid-template-columns:62px 1fr 26px;align-items:center;gap:9px}
+.score-row .dim{font-size:11px;color:var(--sub)}
+.bar{height:7px;background:#edf1ee;border-radius:9px;overflow:hidden}
+.bar i{display:block;height:100%;border-radius:9px;transition:width .5s}
+.bar.low i{background:#d9483f}.bar.mid i{background:#b57b1a}.bar.high i{background:#2e5b4f}
+.score-row .val{font-size:12px;font-weight:700;text-align:right;font-variant-numeric:tabular-nums}
+.fix{background:var(--card);border:1px solid var(--line);border-left:3px solid var(--g500);border-radius:10px;padding:11px 12px;margin-bottom:9px}
+.fix .fix-h{font-size:11px;font-weight:700;color:var(--g700);margin-bottom:6px}
+.fix p{margin:5px 0;font-size:12px;line-height:1.6}
+.fix .q{color:var(--sub);background:var(--g50);border-radius:6px;padding:6px 9px}
+.fix .how{color:var(--g700)}
+.strength{background:var(--g100);border-radius:10px;padding:10px 12px;font-size:12px;color:var(--g900);margin-bottom:9px}
+.next{background:var(--g50);border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:12px;color:var(--g700)}
+.obj{font-size:10.5px;color:var(--faint);margin:10px 2px 0;line-height:1.6}
+.btn-row{display:flex;gap:9px;margin-top:14px}
+.btn-row .again,.btn-row .btn-sec{flex:1;margin-top:0;width:auto;height:44px;border-radius:11px;font-weight:650;font-size:13px}
+.btn-row .again{border:1px solid var(--g500);color:var(--g700);background:var(--card)}
+.btn-row .btn-sec{border:1px solid var(--g300);color:var(--g700);background:var(--g50)}
+.btn-row button:disabled{opacity:.55;cursor:not-allowed}
+.refbox{margin-top:13px;background:var(--g50);border:1px solid var(--g100);border-left:3px solid var(--g500);border-radius:11px;padding:13px 14px}
+.ref-h{font-size:11.5px;font-weight:700;color:var(--g700);margin-bottom:9px}
+.ref-text{font-size:13px;line-height:1.85;color:var(--ink);margin:0;white-space:pre-wrap}
+.ref-meta{font-size:10.5px;color:var(--g500);margin-top:10px;padding-top:9px;border-top:1px solid var(--line)}
+.ref-note{font-size:10.5px;color:var(--faint);margin-top:6px;line-height:1.6}
+.err{background:var(--rec-soft);border:1px solid #f2c8c4;color:#a53028;border-radius:10px;padding:11px 12px;font-size:12px;line-height:1.6;margin-top:12px}
+.stat{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin-bottom:14px}
+.stat .s{background:var(--card);border:1px solid var(--line);border-radius:11px;padding:12px 8px;text-align:center}
+.stat .s .n{font-size:20px;font-weight:750;color:var(--g700);letter-spacing:-.5px}
+.stat .s .l{font-size:10px;color:var(--faint);margin-top:2px}
+.alert{background:var(--warn-soft);border:1px solid #f0e0b8;border-radius:11px;padding:11px 12px;margin-bottom:14px;font-size:11.5px;color:#8a5f12;line-height:1.6}
+.logrow{background:var(--card);border:1px solid var(--line);border-radius:11px;padding:11px 12px;margin-bottom:9px;box-shadow:var(--shadow)}
+.logrow .lr-top{display:flex;justify-content:space-between;gap:8px;align-items:baseline}
+.logrow .lr-t{font-size:12.5px;font-weight:650;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.logrow .lr-d{font-size:10px;color:var(--faint);flex:0 0 auto}
+.logrow .lr-scores{display:flex;gap:5px;margin-top:9px;flex-wrap:wrap}
+.mini{min-width:37px;text-align:center;border-radius:6px;padding:3px 4px;font-size:10px;font-weight:700}
+.mini.low{background:var(--rec-soft);color:#b93b32}.mini.mid{background:var(--warn-soft);color:#996313}.mini.high{background:var(--g100);color:var(--g700)}
+.logrow .lr-fix{font-size:11px;color:var(--sub);margin-top:8px}
+.empty{text-align:center;color:var(--faint);font-size:12.5px;padding:50px 20px;line-height:1.8}
+nav.tabbar{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:520px;z-index:25;
+ background:rgba(255,255,255,.97);backdrop-filter:blur(12px);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(3,1fr);padding-bottom:env(safe-area-inset-bottom)}
+nav.tabbar button{padding:9px 4px 8px;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:10.5px;color:var(--faint)}
+nav.tabbar button .ico{font-size:18px;line-height:1.1}
+nav.tabbar button.on{color:var(--g700);font-weight:700}
+.mask{position:fixed;inset:0;background:rgba(31,61,53,.45);z-index:40;display:none}.mask.on{display:block}
+.sheet{position:fixed;left:50%;bottom:0;transform:translateX(-50%);width:100%;max-width:520px;z-index:41;background:#fff;border-radius:18px 18px 0 0;padding:18px 18px calc(20px + env(safe-area-inset-bottom));display:none;max-height:88vh;overflow-y:auto}.sheet.on{display:block}
+.sheet h3{margin:0 0 4px;font-size:16px;color:var(--g900)}
+.sheet .hint{font-size:11px;color:var(--faint);line-height:1.6;margin-bottom:15px}
+.fld{margin-bottom:12px}.fld label{display:block;font-size:11.5px;font-weight:600;color:var(--sub);margin-bottom:6px}
+.fld input,.fld select{width:100%;height:41px;border:1px solid var(--line);border-radius:9px;padding:0 11px;background:#fff;outline:none;font-size:12.5px}
+.fld input:focus,.fld select:focus{border-color:var(--g300)}
+.note{background:var(--g50);border-radius:9px;padding:11px 12px;font-size:10.5px;color:var(--sub);line-height:1.7;margin:13px 0}
+.sheet .row{display:flex;gap:9px;margin-top:6px}
+.sheet .row button{flex:1;height:43px;border-radius:10px;font-weight:650;font-size:13px}
+.btn-ghost{background:#f0f3f1;color:var(--sub)}.btn-danger{background:var(--rec-soft);color:#b93b32}
+#toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);background:var(--g900);color:#fff;padding:9px 15px;border-radius:9px;font-size:12.5px;z-index:60;opacity:0;pointer-events:none;transition:opacity .2s;white-space:nowrap}
+#toast.on{opacity:1}
+</style>
+
+<!-- PWA -->
+<link rel="manifest" href="./manifest.json">
+<meta name="theme-color" content="#2e5b4f">
+<link rel="apple-touch-icon" href="./icons/icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="表达训练">
+<meta name="mobile-web-app-capable" content="yes">
+<!-- /PWA -->
+</head>
+<body>
+<div id="app">
+  <header class="top">
+    <div class="bmark"><i></i></div><div class="bt">表达训练场</div>
+    <div class="pg" id="pg">01 / 05</div>
+    <button class="set" id="openSettings" aria-label="设置">⚙</button>
+  </header>
+  <main>
+    <section class="view on" id="view-home">
+      <div class="hero"><div class="kicker">表达训练场</div>
+        <h1>说话抓不住重点？<br>试试这三种练法</h1><p id="homeSummary"></p></div>
+      <div id="trainList"></div>
+    </section>
+    <section class="view" id="view-cats">
+      <div class="back" id="backHome">‹ 返回三种练法</div>
+      <div class="page-h"><h2 id="catTitle"></h2><p id="catDesc"></p></div>
+      <div class="catlist" id="catList"></div>
+    </section>
+    <section class="view" id="view-topics">
+      <div class="back" id="backCats">‹ 返回场景分类</div>
+      <div class="page-h"><h2 id="topicTitle"></h2><p id="topicDesc"></p></div>
+      <div id="topicList"></div>
+    </section>
+    <section class="view" id="view-practice">
+      <div class="back" id="backTopics">‹ 返回题库</div>
+      <div class="prac-h"><div class="task-card">
+        <div class="task-label">背景</div><p id="pBackground"></p>
+        <div class="task-label">此刻</div><p id="pTask" class="trigger"></p>
+        <div class="task-label">任务描述</div><p id="pTitle" class="last"></p>
+      </div>
+        <div class="meta"><span id="pScene"></span><span id="pBudget"></span><span id="pFramework"></span></div>
+      </div>
+      <div class="prev" id="prevRecord" style="display:none"></div>
+      <div class="fold" id="foldBrief"><button data-fold="foldBrief">回答要点（开口前扫一眼）<span class="arrow">›</span></button>
+        <div class="fold-body"><ul id="pBrief"></ul></div></div>
+      <div class="fold" id="foldFw"><button data-fold="foldFw">框架提示：怎么说不散<span class="arrow">›</span></button>
+        <div class="fold-body"><p class="fw" id="fwUse"></p><ul id="fwSteps"></ul></div></div>
+      <div class="timer-row"><div class="timer" id="timer">00:00</div>
+        <div class="counter"><span id="charCount">0</span> 字 · 预算 <span id="budgetChars">—</span> 字</div></div>
+      <button class="rec-btn" id="recBtn"><span class="dot"></span><span id="recLabel">点一下开始说</span></button>
+      <div class="rec-hint" id="recHint">说完再点一次停止；也可以直接在下框打字或粘贴。</div>
+      <textarea class="transcript" id="transcript" placeholder="你的话会显示在这里。语音转写可能丢标点，可直接编辑修正后再提交点评。"></textarea>
+      <div class="checks" id="checks"></div>
+      <button class="primary" id="gradeBtn">提交点评</button>
+      <div id="resultArea"></div>
+    </section>
+    <section class="view" id="view-log">
+      <div class="page-h"><h2>训练记录<em>看趋势，不看总分</em></h2><p>只看同一维度的分数变化；题目难度不同，总分不可比。</p></div>
+      <div class="stat" id="stat"></div><div id="alertBox"></div><div id="logList"></div>
+    </section>
+  </main>
+  <nav class="tabbar">
+    <button class="on" data-view="view-home"><span class="ico">◎</span>题库</button>
+    <button data-view="view-practice"><span class="ico">◉</span>练习</button>
+    <button data-view="view-log"><span class="ico">▤</span>记录</button>
+  </nav>
+</div>
+<div class="mask" id="mask"></div>
+<div class="sheet" id="settings">
+  <h3>设置</h3><p class="hint">评分通过 OpenAI 兼容接口调用大模型。填写你自己的 API Key；配置只保存在本机浏览器。</p>
+  <div class="fld"><label>接口地址（chat/completions）</label><input id="cfgUrl"></div>
+  <div class="fld"><label>API Key</label><input id="cfgKey" type="password" placeholder="sk-..."></div>
+  <div class="fld"><label>模型名</label><input id="cfgModel"></div>
+  <div class="fld"><label>语速（字/分钟，影响时长判定）</label>
+    <select id="cfgWpm"><option value="180">180（慢）</option><option value="200">200</option>
+      <option value="220" selected>220（默认中位）</option><option value="240">240</option><option value="260">260（快）</option></select></div>
+  <div class="fold" id="foldPrompt"><button data-fold="foldPrompt">查看完整评分提示词（发给模型的 system prompt）<span class="arrow">›</span></button>
+    <div class="fold-body"><pre class="prompt-pre" id="promptView"></pre></div></div>
+  <div class="note"><b>三点如实说明：</b><br>
+    1. 语音转写走 DeepSeek ASR：需填写 API Key，浏览器录音后上传 WAV 转文字，不依赖浏览器自带识别服务。单次最长 120 秒、8 MiB（题库最长答题时间即按此设定为 120 秒）；不支持录音的浏览器请用打字/粘贴。转写按音频时长单独计费。<br>
+    2. Key 存在本机 localStorage。本页为纯前端；若部署到公网，应由后端代理转发密钥。<br>
+    3. 时长为字数÷语速的估算值，真实录音秒数会一并交给模型参考。</div>
+  <div class="row"><button class="btn-ghost" id="testConn">测试连接</button>
+    <button class="primary" style="height:43px" id="saveSettings">保存配置</button></div>
+  <div id="testResult"></div>
+  <div class="row"><button class="btn-danger" id="clearLogs">清空训练记录</button>
+    <button class="btn-ghost" id="closeSettings">关闭</button></div>
+</div>
+<div id="toast"></div>
+
+<script>
+/* ============================================================
+   题库：3 大练法 / 22 类 / 66 题
+   每题：[标题, 秒数, 框架, 回答要点（；分隔）, 任务背景]
+   背景为虚构训练场景，含身份设定、专业细节、机制方向，
+   不对应任何真实公司、人员、项目、数据或文献。
+   ============================================================ */
+const GROUPS=[
+ {
+  "id": "retell",
+  "name": "复述总结",
+  "desc": "把零碎、过载、互相矛盾的信息加工成别人能听懂的结论。练的是取舍与过滤，不是记忆。",
+  "cats": [
+   {
+    "id": "c01",
+    "name": "信息提炼",
+    "topics": [
+     {
+      "title": "把一份十四页的中试报告讲给三个部门",
+      "seconds": 45,
+      "framework": "report",
+      "background": "你是催化剂评价工程师，手上一份十四页的中试报告，下午例会只给你一分钟。听众是工艺、设备、安全三个部门的同事，都没看过报告。报告里的结论互相拉扯：正丁烯转化率从 65% 提到 78%，异丁烯选择性从 82% 掉到 76%；TPO 显示积碳速率比旧催化剂高约 40%；报告建议先做 NH3-TPD 确认酸量分布再决定是否调 Si/Al 比。设备部门上周刚问过床层压降会不会涨，安全部门关心的是反应放热有没有余量——这两件事报告里都没写。",
+      "task": "三个部门都在等你开口。你讲什么、砍掉什么？",
+      "brief": [
+       "评分看：三个部门各自能不能从你这一分钟里拿到跟自己有关的那一条",
+       "常见失分：把十四页按顺序压缩成流水账，或只讲转化率提升而把积碳和放热咽下去",
+       "时长是上限：讲不满不扣分"
+      ],
+      "gap": "报告对压降与放热没有数据。你必须决定是明说\"报告没覆盖\"、还是先不碰这个话题。两种选择都有代价。"
+     },
+     {
+      "title": "一封抄送你的长邮件，你要在会上说三条",
+      "seconds": 30,
+      "framework": "report",
+      "background": "一封四页的项目协调邮件抄送了你，正文里混着需求、抱怨、进度通报和一句\"顺便问下上次那个样品什么时候给\"。发件人是合作方的项目经理，语气不太好。邮件里明确要求你方在本周五前回复三件事，但其中一件事的负责人上周已经离职，另一件事的截止时间写的是\"尽快\"。你是这封邮件的收件人之一，会上领导问\"这封邮件要我们做什么\"。",
+      "task": "领导在等你回答。",
+      "brief": [
+       "评分看：是否把\"要求\"和\"情绪\"分开，是否识别出那两条无法直接执行",
+       "常见失分：照着邮件顺序复述，或替离职同事把活接下来",
+       "时长是上限：讲不满不扣分"
+      ],
+      "gap": "那条\"尽快\"没有时间点，那位离职同事的活没有归属。你要么当场问，要么给一个暂定安排并说明这是暂定。"
+     },
+     {
+      "title": "把一条行业新闻讲给不做这行的同事",
+      "seconds": 45,
+      "framework": "PREP",
+      "background": "你在公众号上看到一条消息：某地新建了一套煤制烯烃装置，规划产能 60 万吨/年，预计两年后投产。评论区有两种说法，一种说会压低周边烯烃价格，一种说这套装置的技术路线成本高、未必开得满。你同事是做行政的，中午吃饭时随口问你\"最近石化行业有什么新鲜事\"。你手边没有原文链接，也记不清那套装置用的是哪条路线。",
+      "task": "他筷子停了一下，等你说。",
+      "brief": [
+       "评分看：外行能不能听懂这条消息跟他有什么关系",
+       "常见失分：堆装置名和产能数字，或把评论区说法当既定事实",
+       "时长是上限：讲不满不扣分"
+      ],
+      "gap": "你记不清技术路线，也分不清两种评论谁更可信。你可以说\"我记得的是这样，不确定的是那样\"，也可以选择只讲你确定的部分。"
+     }
+    ]
+   },
+   {
+    "id": "c02",
+    "name": "经典故事",
+    "topics": [
+     {
+      "title": "讲一个你自己参与过的项目",
+      "seconds": 60,
+      "framework": "timeline",
+      "background": "新员工入职培训，主持人让你讲一个自己参与过的项目，两分钟。台下有十几个刚毕业的新人，也有几位其他部门的老同事。你参与过的项目里，有一个是你独立负责的、结果不错但过程很狼狈；还有一个是你只做了其中一小块、但项目本身影响很大。你不确定该讲哪一个——第一个能体现你的能力，第二个更能说明你做过什么。",
+      "task": "主持人把话筒递给你。",
+      "brief": [
+       "评分看：听众能否复述出这件事的来龙去脉，以及你在里面的位置",
+       "常见失分：铺垫过长、转折点被一句带过，或把\"我们团队\"讲成\"我\"",
+       "时长是上限：讲不满不扣分"
+      ],
+      "gap": "两个项目各有可讲之处，选哪个是你的判断。选了任何一个，都要交代你在其中的真实角色，不能放大。"
+     },
+     {
+      "title": "讲一次没做成的事",
+      "seconds": 60,
+      "framework": "timeline",
+      "background": "组内分享会，主题是\"复盘\"。轮到你。你手上有一次真实的失败：某次催化剂制备工艺调整后，评价数据不升反降，前后做了三轮都没复现，最后不了了之。失败原因你到现在也没有确证，只排除了两个可能。台下有你的直属领导，也有上个月刚出过类似问题的同事。",
+      "task": "会议室安静下来，等你讲。",
+      "brief": [
+       "评分看：是否讲清\"当时怎么判断的、现在怎么判断的\"，而不是把失败包装成成功",
+       "常见失分：归因过于干净（\"主要是时间不够\"），或反过来把责任推给别的环节",
+       "时长是上限：讲不满不扣分"
+      ],
+      "gap": "原因未确证。你要决定把不确定性讲到什么程度——讲少了像在遮掩，讲多了可能让人怀疑你的判断力。"
+     },
+     {
+      "title": "把一个行业里常讲的思路讲给新人",
+      "seconds": 60,
+      "framework": "PREP",
+      "background": "带教新人，他问你\"为什么做催化剂总是先看酸量分布\"。你想讲的思路是：酸量和酸强度决定反应路径，但这个说法在具体体系里并不总是成立——你自己在碳四异构体系上就遇到过酸量相近、选择性差很远的情况。台面上还有另外两位同事，他们做的体系跟你不完全一样，其中一位去年在组会上说过\"酸量这个指标被高估了\"。",
+      "task": "新人抬头看着你。",
+      "brief": [
+       "评分看：是否讲清这个思路的适用边界，而不只是它的正面表述",
+       "常见失分：把它讲成绝对规律，或为了不得罪人而含糊其辞",
+       "时长是上限：讲不满不扣分"
+      ],
+      "gap": "你既要给新人一个能用的判断框架，又要处理一个跟你经验相冲突的说法。怎么处理这个冲突是你的选择。"
+     }
+    ]
+   },
+   {
+    "id": "c03",
+    "name": "会议总结",
+    "topics": [
+     {
+      "title": "向没参会的人总结一场开了一小时的会",
+      "seconds": 60,
+      "framework": "report",
+      "background": "你参加了一场一小时的技术评审会，会上吵了三轮，最后没有形成书面纪要。会上有三个议题：装置改造方案、催化剂装填方案、以及一个上周临时加进来的安全整改项。装置改造有结论；装填方案被否了，理由是两个人分别提了不同的顾虑，但他们的顾虑互相矛盾；安全整改项只在最后五分钟被提了一句，没人表态。散会后走廊里，另一位没参会的同事拦住你问\"会开得怎么样\"。",
+      "task": "他手里端着咖啡，等你说。",
+      "brief": [
+       "评分看：听者能否分清\"定了什么、没定什么、卡在哪\"",
+       "常见失分：按会议时间顺序复述，或把\"讨论过\"说成\"定了\"",
+       "时长是上限：讲不满不扣分"
+      ],
+      "gap": "装填方案被否的两个人顾虑互相矛盾，你不知道该按谁的讲；安全整改项没人表态，你不知道该不该提。"
+     },
+     {
+      "title": "把一场争论讲清楚，但不站队",
+      "seconds": 45,
+      "framework": "timeline",
+      "raw": true,
+      "background": "会上两个人为一个问题争了二十分钟，你需要在会后向主管说明情况。原始记录如下：\n\n甲：\"这套催化剂的稳定性数据只有 200 小时，不能支持放大。\"\n乙：\"200 小时是连续运行的结果，中间没有中断，趋势是平的。\"\n甲：\"趋势平不代表长周期不衰减，上次那批就是 300 小时后才出问题。\"\n乙：\"上次那批是原料组成变了，不是催化剂的问题。\"\n甲：\"那这次原料组成跟上次一样吗？\"（无人回答）\n乙：\"我可以补一组 500 小时。\"（甲未回应）\n\n会议在\"下周再看\"这句话上结束，没有人记录结论。",
+      "task": "主管问：\"他们到底分歧在哪？\"",
+      "brief": [
+       "评分看：是否把\"分歧点\"和\"未定项\"分开，是否把双方依据都讲到",
+       "常见失分：替一方总结得更有力，或把\"未回应\"解读成默许",
+       "时长是上限：讲不满不扣分"
+      ],
+      "gap": "乙提出补 500 小时后甲没回应——这是默许、是不同意、还是没听见，你不知道。原料组成那一问也没人答。"
+     },
+     {
+      "title": "会上口头敲定的几件事，散会后你要复述一遍",
+      "seconds": 30,
+      "framework": "report",
+      "background": "会议最后十分钟口头敲定了五件事，你要在散会前复述一遍确认。五件事分别是：某项测试由 A 做、下周三前出数据；样品由 B 准备、下周一寄出；一份报告由 C 写、月底前提交；设备改造由 D 跟进、待定；另有一件事当时有人提了一句\"这个我来\"，但你完全没听清是谁说的，也没听清是哪件事。",
+      "task": "主持人说\"你把待办复述一下\"。",
+      "brief": [
+       "评分看：是否把\"明确\"和\"不明确\"分开，那个没听清的有没有当场说出来",
+       "常见失分：为了显得靠谱，把没听清的那条也编一个责任人",
+       "时长是上限：讲不满不扣分"
+      ],
+      "gap": "第五条你没听清。当场问会显得你没在听，不问就可能漏掉一件事。"
+     }
+    ]
+   },
+   {
+    "id": "c04",
+    "name": "事情经过",
+    "topics": [
+     {
+      "title": "一次实验异常，组长问\"到底怎么回事\"",
+      "seconds": 60,
+      "framework": "timeline",
+      "background": "你的固定床微反装置连续两次评价，同一催化剂、同一条件，两次选择性差了 6 个点。你排查了三步：先查了温度曲线，发现炉温控温有 ±3 ℃ 波动；再查原料钢瓶，发现正丁烯组成与旧批次有差异；换回旧批次钢瓶后选择性恢复。你倾向于原因是原料批次，但炉温波动你没有排除——因为换回旧钢瓶的同时你把炉子也重新校准了，两个变量一起动了。组长走到你工位旁边问\"到底怎么回事\"。",
+      "task": "他站着没走，等你讲。",
+      "brief": [
+       "评分看：是否讲清\"哪些已证实、哪些是推测、哪些没排除\"",
+       "常见失分：把两个变量一起动这件事略过，让结论显得比实际更确定",
+       "时长是上限：讲不满不扣分"
+      ],
+      "gap": "炉温和原料两个变量同时改变，严格说这次排查没有分离出主因。你要决定这句话说不说、怎么说。"
+     },
+     {
+      "title": "一起客户投诉的处理过程",
+      "seconds": 60,
+      "framework": "timeline",
+      "background": "客户投诉某批次催化剂活性不达标。你做了三件事：调出该批次出厂检测数据（合格）；去客户现场看了他们的装置运行记录（发现他们把空速提高了 30%，超出了你给的建议范围）；做了一组对比评价（在客户实际工况下，活性确实低于标称值）。客户的技术负责人不接受\"你们超了空速\"这个说法，认为你们的建议范围写得太保守。",
+      "task": "内部复盘会上，你要讲这件事的完整经过。",
+      "brief": [
+       "评分看：是否把\"我方数据\"、\"客户工况\"、\"客户立场\"三件事分开讲",
+       "常见失分：讲成单方胜利，或为了维护客户关系把工况超限一句带过",
+       "时长是上限：讲不满不扣分"
+      ],
+      "gap": "客户的说法（建议范围太保守）有没有道理，你没有依据判断。"
+     },
+     {
+      "title": "一个节点要延两周",
+      "seconds": 60,
+      "framework": "problem",
+      "background": "你负责的一个评价任务原定月底交数据，现在要延两周。原因是两条：一条是装置排期被另一组占了十天；另一条是你自己加了一组平行实验，想把重复性做扎实。两条原因里，第一条是外部的、第二条是你主动加的。你上个月已经因为类似原因延过一次。负责人今天要你说明情况并给新时间点。",
+      "task": "负责人在群里 @ 了你。",
+      "brief": [
+       "评分看：是否把外部原因和自己的主动选择分开承担",
+       "常见失分：把两条原因混成一句\"遇到一些困难\"，或只讲外部原因",
+       "时长是上限：讲不满不扣分"
+      ],
+      "gap": "主动加平行实验这件事，说出来可能显得你不会排优先级，不说就是隐瞒。"
+     }
+    ]
+   },
+   {
+    "id": "c05",
+    "name": "对话复盘",
+    "topics": [
+     {
+      "title": "一次关键谈话，哪句说对了哪句说砸了",
+      "seconds": 60,
+      "framework": "timeline",
+      "background": "上周你跟另一位组的负责人谈一次协作，目标是让对方把装置排期让出三天。谈话进行了二十分钟，最后对方说\"我再想想\"，之后没有回复。你回想：开场你直接讲了需求，对方显得不太高兴；中段你举了一个他上个月拖期的例子，气氛变僵；结尾你改口说\"实在不行我们也可以自己想办法\"，对方态度反而松了一点。你不确定最后那句是让步还是台阶。",
+      "task": "复盘会上，你要讲这次谈话。",
+      "brief": [
+       "评分看：是否讲清\"哪一步改变了对方的反应\"，而不是只讲结果好坏",
+       "常见失分：把对方塑造成不配合的人，或把自己讲成完全无辜",
+       "时长是上限：讲不满不扣分"
+      ],
+      "gap": "最后那句\"我们自己想办法\"到底起了什么作用，你不知道——对方态度变松，也可能只是他要去开会了。"
+     },
+     {
+      "title": "一次被追问的答辩",
+      "seconds": 45,
+      "framework": "problem",
+      "background": "你在评审会上做了一个十分钟汇报，汇报结束后有位专家连续追问了三个问题。第一个是数据口径，你答清楚了；第二个是\"这个结论在放大后还成立吗\"，你答得比较含糊，说\"问题不大\"；第三个是\"如果原料里带水会怎样\"，你直接说没做过。评审结论是\"补充数据后再议\"。回想起来，第二个问题你其实是有一组不完整的数据可以说的，但当时没想起来。",
+      "task": "导师让你复盘这次答辩。",
+      "brief": [
+       "评分看：是否找到\"当时为什么没想起来\"，而不只是\"下次注意\"",
+       "常见失分：把原因归结为紧张，或把三个问题平均用力各讲一段",
+       "时长是上限：讲不满不扣分"
+      ],
+      "gap": "那组不完整的数据现在要不要补、怎么补，你还没想清楚。"
+     },
+     {
+      "title": "一次没谈成的合作",
+      "seconds": 60,
+      "framework": "problem",
+      "background": "你跟一家外部机构谈联合表征，对方要价超出预算 40%，你压了两次价都没成，最后不欢而散。你方领导的意思是\"这个方向必须有人做\"，但没给追加预算；对方后来跟另一家单位签了协议，那家单位出的价比你还低。你事后才知道对方当时在等一个具体的实验设计输入，而不只是价格谈判——但这个信息是散会后对方的技术人员私下告诉你的，不在正式沟通记录里。",
+      "task": "季度复盘，你要讲这次谈判。",
+      "brief": [
+       "评分看：是否讲清\"哪个关键信息当时没拿到\"，而不是停在\"价格没谈拢\"",
+       "常见失分：把结论落在\"预算不够\"上，或把非正式渠道的信息当成正式依据",
+       "时长是上限：讲不满不扣分"
+      ],
+      "gap": "那条私下得到的信息要不要写进复盘、写进去会不会显得你事后诸葛亮，你得选。"
+     }
+    ]
+   },
+   {
+    "id": "c06",
+    "name": "流程转述",
+    "topics": [
+     {
+      "title": "把一套操作流程讲给今天入职的新人",
+      "seconds": 60,
+      "framework": "timeline",
+      "background": "新人今天入职，明天就要跟你一起做催化剂装填。你要讲的是固定床装填流程：称量、干燥、装填、压实、测床层高度、升温还原。你自己做了五年，但这套流程里有两步是去年才改的，老员工里还有人按旧做法做。另外有一个安全要点（粉尘防护）按规定必须讲，但讲起来会打断流程叙述的连贯性。",
+      "task": "新人拿着本子，等你讲。",
+      "brief": [
+       "评分看：新人听完能不能照着做，以及哪些地方不能自己发挥",
+       "常见失分：讲成操作手册朗读，或为了连贯把安全要点压到最后一句",
+       "时长是上限：讲不满不扣分"
+      ],
+      "gap": "老员工还在按旧做法做这件事。你要不要在新人面前说这件事、怎么说，是你的选择。"
+     },
+     {
+      "title": "把内部审批流程讲给合作方",
+      "seconds": 45,
+      "framework": "timeline",
+      "background": "合作方催一份技术协议的签署进度。你方的流程是：技术审核 → 法务审核 → 商务审核 → 分管领导签批，正常情况下每个环节三到五个工作日。你知道两个现实情况：一是法务那边最近积压严重，实际要两周；二是这份协议里有一条技术条款上周刚被法务退回过，理由你不太清楚，第二次提交很可能还要再来一轮。对方项目经理在电话里问你\"大概什么时候能签\"。",
+      "task": "电话那头在等一个数字。",
+      "brief": [
+       "评分看：给的预期是否可执行，是否把不确定性一起交出去",
+       "常见失分：报一个乐观数字讨对方开心，或把流程讲成官样文章",
+       "时长是上限：讲不满不扣分"
+      ],
+      "gap": "法务退回的理由你不清楚。你可以说\"我回去确认\"，也可以给一个带条件的区间——两种做法对方感受不同。"
+     },
+     {
+      "title": "给不懂设备的人讲开机和停机",
+      "seconds": 45,
+      "framework": "timeline",
+      "background": "一台分析仪器要搬进新实验室，操作人员是你，但实验室的负责人和两位行政同事要一起听——因为他们要负责断电、空调和应急。你要讲清开机、运行、停机三件事。设备本身有一处操作禁忌：不按顺序停机会损坏检测器。这台设备已经用了八年，历史上出过一次故障，那次故障的原因至今没有定论，有人说是操作顺序，有人说是电压波动。",
+      "task": "三个人看着你，等你开始。",
+      "brief": [
+       "评分看：非专业人员听完能不能在紧急情况下做对一件事",
+       "常见失分：术语堆叠，或把八年前那次故障讲成确定的原因",
+       "时长是上限：讲不满不扣分"
+      ],
+      "gap": "那次历史故障的原因没定论。讲它会让人对设备产生疑虑，不讲又可能让人不重视操作顺序。"
+     }
+    ]
+   },
+   {
+    "id": "c07",
+    "name": "观点转述",
+    "topics": [
+     {
+      "title": "把领导的一句要求传达到组里",
+      "seconds": 30,
+      "framework": "report",
+      "background": "周会上领导说了一句：\"下阶段重点是把稳定性做扎实，别老盯着活性。\"会上没有展开，会后也没人追问。你要跟组里四位同事传达这句话。四位同事里，有两位这个月正在赶活性数据，还有一位上个月刚被提醒过\"不要只报好的数据\"。你不确定领导这句话指的是哪个项目——组里同时有两个项目在跑。",
+      "task": "组会开始了，四个人看着你。",
+      "brief": [
+       "评分看：有没有把\"你理解的\"和\"领导原话\"分开，有没有暴露你的不确定",
+       "常见失分：把一句模糊的要求讲成明确指令，或加码成更严厉的版本",
+       "时长是上限：讲不满不扣分"
+      ],
+      "gap": "两个项目都可能在领导说的范围内。你要么去问，要么先按你的理解传达并说明这是你的理解。"
+     },
+     {
+      "title": "转述一个跟你不同的意见",
+      "seconds": 30,
+      "framework": "timeline",
+      "background": "组内讨论一个方案，同事明确反对你的思路，理由有两条，一条是数据依据，一条是他的经验判断。他的两条理由里，数据那条你手上有更新的数据可以反驳，经验那条你没法验证。现在你要向不在场的第三方说明\"他的意见是什么\"。第三方跟你关系更近，而且之前表达过希望你按你的方案推进。",
+      "task": "第三方问你：\"他怎么说？\"",
+      "brief": [
+       "评分看：是否把对方观点讲完整、不掺自己的评价",
+       "常见失分：先讲结论再讲理由，或用\"他觉得\"这类带距离感的措辞",
+       "时长是上限：讲不满不扣分"
+      ],
+      "gap": "你手上那条更新的数据要不要在这里说出来——说了会影响第三方的判断，但你现在的任务只是转述。"
+     },
+     {
+      "title": "把一位专家的判断讲给团队",
+      "seconds": 45,
+      "framework": "PREP",
+      "background": "你参加了一场外部技术交流会，一位专家在会上讲了一个判断：某类分子筛在有水条件下酸性位会快速失活，所以含水原料必须先脱水。你觉得这个判断有价值，但你也知道团队里有人在别的体系上做过含水实验，没有观察到明显失活——那位同事今天也在场。专家的报告你只记了要点，没有原始数据。",
+      "task": "团队例会上，组长让你把这个判断讲一下。",
+      "brief": [
+       "评分看：是否讲清这个判断的适用条件，是否处理了跟团队经验的冲突",
+       "常见失分：把专家判断讲成定律，或因为同事在场就淡化它",
+       "时长是上限：讲不满不扣分"
+      ],
+      "gap": "专家的原始数据你没有。同事的实验体系跟专家说的是否可比，你也没法当场判断。"
+     }
+    ]
+   },
+   {
+    "id": "c23",
+    "name": "素材汇总",
+    "topics": [
+     {
+      "title": "从一段群聊里理出该做的事",
+      "seconds": 45,
+      "framework": "report",
+      "raw": true,
+      "background": "项目群里的原始记录（未整理）：\n\n周一 09:12 老张：@你 上次那批样品的 XRD 结果出来了吗\n周一 09:15 你：出来了，特征峰都在\n周一 09:16 老张：强度呢\n周一 09:20 你：比上一批略低一点，我再核一下\n周一 10:02 小李：客户催装填方案了，说周五前要给\n周一 10:05 老张：装填方案不是下周三才评吗\n周一 10:07 小李：客户改时间了\n周一 14:30 王工：床层压降上次那个数据我翻不到，谁有\n周一 14:33 你：我这边有，我发你\n周一 14:35 王工：顺便问下，升温速率还是按 2℃/min 吗，我看 SOP 上写的是 1\n周一 14:40 老张：按 2，之前确认过\n周一 16:50 小李：客户又问了，说能不能提前到周三\n周一 16:52 老张：周三不行\n周一 17:10 王工：XRD 强度的事要不要跟客户说一声\n（无人回复）\n\n现在是周二早上，组长让你把群里待办理一下。",
+      "task": "组长说：\"群里一堆事，你理一下。\"",
+      "brief": [
+       "评分看：是否按事归类而非按人归类，是否识别出哪些是待办、哪些只是问答、哪些是未定项",
+       "常见失分：把每条消息都当待办，或把\"无人回复\"当成已解决",
+       "时长是上限：讲不满不扣分"
+      ],
+      "gap": "XRD 强度偏低要不要告知客户——这条没人回复。你要不要把它列为待办、谁来定，都是你的判断。"
+     },
+     {
+      "title": "把客户几封邮件整理成一个处理结论",
+      "seconds": 45,
+      "framework": "report",
+      "raw": true,
+      "background": "客户在三天内发了四封邮件（摘录）：\n\n第一封：\"上批催化剂运行到 800 小时，活性掉了 12%，请说明原因。\"\n第二封：\"我们注意到你们的评价条件是 450℃，但我们实际运行温度是 470℃，这个差异请解释。\"\n第三封：\"关于上次会议提到的技术协议，希望尽快推进，另外如果活性问题不能解决，我们可能需要重新评估合作。\"\n第四封（转发，抄送了他们领导）：\"请贵方重视，我们对目前的情况表示担忧。\"\n\n你方的实际情况是：800 小时活性数据我方没有，只有 500 小时的；温度差异确实存在，但 470℃ 是否超出催化剂适用范围，需要查设计文件，你还没查。",
+      "task": "内部会上，你要给一个处理结论。",
+      "brief": [
+       "评分看：是否区分\"客户事实\"、\"客户判断\"、\"客户情绪\"，以及我方能承诺与不能承诺的部分",
+       "常见失分：被第四封的转发气势带着走，或为了安抚承诺了查不到的数据",
+       "时长是上限：讲不满不扣分"
+      ],
+      "gap": "470℃ 是否超设计范围你还没查。现在给结论是\"先查再答\"，还是\"给一个带条件的初步判断\"，你得选。"
+     },
+     {
+      "title": "三个人对同一场事故的三种说法",
+      "seconds": 60,
+      "framework": "timeline",
+      "raw": true,
+      "background": "上周装置非计划停车，三个人的说法如下：\n\n当班操作工：\"我按 SOP 走的，升温到 350℃ 之后压力开始涨，我马上开了泄放阀。\"\n班长：\"泄放阀是开了，但开的时候压力已经到 1.8 MPa 了，SOP 上写的是 1.5。\"\n工艺工程师：\"我看了趋势图，压力是在 340℃ 就开始爬的，不是 350℃。而且泄放阀那个阀位反馈信号在停车前两天就有抖动，检修记录里没写。\"\n\nDCS 趋势图显示：压力从 340℃ 开始上升，泄放阀阀位反馈在停车前 46 小时出现过两次短暂跳变。操作工和班长的说法在温度和压力两个数字上都有出入。",
+      "task": "事故分析会，你要先把经过讲清楚。",
+      "brief": [
+       "评分看：是否按时间线重组、是否标出矛盾点、是否把事实与推测分开",
+       "常见失分：直接采信某一个数字，或把阀位抖动直接认定为事故原因",
+       "时长是上限：讲不满不扣分"
+      ],
+      "gap": "泄放阀阀位反馈跳变跟本次停车有没有关系，现有材料无法判断。你可以说\"需要进一步查\"，也可以提出一个验证方法。"
+     },
+     {
+      "title": "把各方的说法整理成一份复盘",
+      "seconds": 60,
+      "framework": "timeline",
+      "raw": true,
+      "background": "一起投诉的各方说法（摘录）：\n\n客户技术员：\"样品到货时包装破损，我们拒收过一次，后来补发了。\"\n我方物流：\"包装破损是运输问题，我们已经走理赔。补发那批是同批次，不是新做的。\"\n客户装置负责人：\"补发这批用起来比第一批还差，我们怀疑不是同一批。\"\n我方质检：\"补发批次与首批为同一批料，出厂检测报告一致。\"\n客户采购：\"我们只关心什么时候能给出解决方案。\"\n\n你手上有一份未完成的工作：两批样品的留样还没有做复测。",
+      "task": "复盘会上，你要讲清楚这件事现在处于什么状态。",
+      "brief": [
+       "评分看：是否把\"确认的\"、\"各方主张的\"、\"还没验证的\"三层分开",
+       "常见失分：替任何一方下结论，或把\"报告一致\"等同于\"性能一致\"",
+       "时长是上限：讲不满不扣分"
+      ],
+      "gap": "留样复测还没做，做不做、谁做、什么时候做，你要在复盘里给一个交代。"
+     },
+     {
+      "title": "把领导零散的几句话转成指令",
+      "seconds": 30,
+      "framework": "report",
+      "raw": true,
+      "background": "周会上领导零散说了这些话（原始记录）：\n\n\"那个稳定性数据抓紧。\"\n\"对了，下个月的评审材料谁弄？\"\n\"上次说的那个 Si/Al 比的事，别忘了。\"\n\"还有，装置那边排期你去协调一下。\"\n\"稳定性那个数，评审前必须出来。\"\n\"评审材料要包含稳定性数据。\"\n\n你手里有两个项目都在做稳定性，Si/Al 比调整是其中一个项目的技术路线，装置排期你自己协调不了、需要跨部门。",
+      "task": "散会后，你要跟组里明确这几件事怎么落地。",
+      "brief": [
+       "评分看：是否合并了重复要求、是否把硬要求和随口提醒分开、是否识别出自己做不了的那条",
+       "常见失分：把六句话当六件事办，或把\"别忘了\"当成跟\"必须\"同级的硬要求",
+       "时长是上限：讲不满不扣分"
+      ],
+      "gap": "装置排期你协调不了，需要跨部门——这条要不要当场说出来，还是先自己试一轮再讲。"
+     },
+     {
+      "title": "三方说法互相矛盾，你要给一份事实清单",
+      "seconds": 60,
+      "framework": "problem",
+      "raw": true,
+      "background": "关于某批催化剂的选择性偏低，三方说法：\n\n工艺组：\"是催化剂本身的问题，同一装置换别的批次就正常。\"\n研发组：\"催化剂批次间差异很小，是工艺条件波动导致的，我们做过平行实验。\"\n分析组：\"我们测了三个批次的酸量，差异在误差范围内，但比表面积有两个批次偏低 8%。\"\n\n现有材料：三个批次的酸量数据、比表面积数据、装置工艺参数记录（其中有一段 6 小时的温度记录缺失）。研发组的平行实验报告你只看过摘要，没看原始数据。",
+      "task": "技术协调会上，你要给出一份事实清单和下一步。",
+      "brief": [
+       "评分看：是否把各方判断与其依据对应起来，是否指出矛盾点和数据缺口",
+       "常见失分：和稀泥说\"各方都有道理\"，或把比表面积偏低直接认定为原因",
+       "时长是上限：讲不满不扣分"
+      ],
+      "gap": "6 小时温度记录缺失、研发组原始数据你没看。你要么当场提出验证方法，要么先承认这两处你掌握不足。"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "freedom",
+  "name": "自由论述",
+  "desc": "在信息不全、立场有代价的情况下给出判断并承担它。练的是立论与取舍，不是辞藻。",
+  "cats": [
+   {
+    "id": "c08",
+    "name": "自我与经历",
+    "topics": [
+     {
+      "title": "一分钟自我介绍",
+      "seconds": 45,
+      "framework": "elevator",
+      "background": "你被安排在一次跨部门技术交流会的开场做一分钟自我介绍。台下有三十多人，来自工艺、设备、市场、安全四个部门，其中大部分人不知道你是谁、也不知道你做什么。你所在的研究组是做碳四利用的，但组里同时有催化剂制备、评价、表征三个方向，你一个人只做其中一块。你上个月刚参与过一次现场技术服务，过程挺狼狈但结果不错。",
+      "task": "主持人念到你的名字。",
+      "brief": [
+       "评分看：陌生人听完能不能说出\"你是做什么的、你跟我的工作有什么关系\"",
+       "常见失分：按简历顺序背一遍，或把组里的工作全说成自己的",
+       "时长是上限：讲不满不扣分"
+      ],
+      "gap": "你的定位可以选\"催化剂评价\"、可以选\"碳四利用\"，也可以选\"做催化剂的人\"。选哪个决定了台下谁会记住你。"
+     },
+     {
+      "title": "讲一段对你影响最大的经历",
+      "seconds": 60,
+      "framework": "timeline",
+      "background": "组内分享会，主题是\"一次改变我看法的经历\"。你脑子里有两段可选：一段是你硕士阶段第一次做出能复现的数据，那次让你相信方法比运气重要；另一段是你入职后第一次现场技术服务，发现自己引以为傲的实验室数据在装置上完全不成立。两段经历方向相反——一段让你更自信，一段让你更谨慎。台下有你的导师级前辈，也有刚入职的新人。",
+      "task": "轮到你了。",
+      "brief": [
+       "评分看：转折点是否讲得具体，听众能否理解\"改变了什么\"",
+       "常见失分：讲成感想抒情，或把经历讲成证明自己优秀",
+       "时长是上限：讲不满不扣分"
+      ],
+      "gap": "两段经历指向相反的结论。选一段讲、还是两段对比着讲，取决于你想让听众带走什么。"
+     },
+     {
+      "title": "三十秒说清你现在在做什么",
+      "seconds": 30,
+      "framework": "elevator",
+      "background": "你在电梯里遇到院里的另一位同事，他问\"你最近在忙什么\"。你手上同时有两件事：一件是催化剂评价的常规任务，做了三个月，数据在稳步积累；另一件是刚开始两周的新方向，还在查文献、没做任何实验。电梯从八楼到一楼大约三十秒。他所在的部门跟这两件事都不直接相关，但下个月有个跨部门项目可能需要人。",
+      "task": "电梯开始下行。",
+      "brief": [
+       "评分看：他听完能不能判断\"这件事跟我要不要找你合作\"有关",
+       "常见失分：把两件事都讲一遍导致超时，或把刚开始两周的事讲得像已有进展",
+       "时长是上限：讲不满不扣分"
+      ],
+      "gap": "常规任务没亮点、新方向没进展。讲哪个、怎么讲不夸大，是你的取舍。"
+     }
+    ]
+   },
+   {
+    "id": "c09",
+    "name": "观点表达",
+    "topics": [
+     {
+      "title": "你怎么看\"技术路线要自主可控\"",
+      "seconds": 45,
+      "framework": "PREP",
+      "background": "部门讨论会上有人提出\"我们所有关键催化剂都要走自主可控路线\"。你所在组的实际情况是：主力催化剂的专利来自外部授权，授权费占项目成本不小一块；组里另有一条自研路线，做了两年，还没到中试。会上有支持全面自研的，也有认为该买就买的。你被点名发言。你自己知道一个别人不一定知道的情况：那条自研路线上个月的关键数据其实不理想。",
+      "task": "所有人看着你。",
+      "brief": [
+       "评分看：立场是否明确，是否讲清代价，而不是骑墙",
+       "常见失分：两头都说好，或用\"要辩证看待\"这类无信息量的话收尾",
+       "时长是上限：讲不满不扣分"
+      ],
+      "gap": "自研路线数据不理想这件事，说出来会削弱自研派，不说你的论证就缺一块。"
+     },
+     {
+      "title": "AI 工具能不能用在研发工作里",
+      "seconds": 45,
+      "framework": "PREP",
+      "background": "团队里有人用 AI 工具查文献、整理实验数据、起草报告，也有人担心未公开数据泄露和结论不可靠。主管让你在周会上说说看法。实际使用情况你大致了解：有人把原始实验数据整表贴进公开工具做分析；有人只用它改文字；还有人用它生成了一段机理推测，写进了报告草稿。团队下个月要交一份含未公开工艺数据的申报材料。",
+      "task": "主管点名让你先说。",
+      "brief": [
+       "评分看：边界是否具体到\"哪个场景能用、哪个不能用\"，而不是抽象表态",
+       "常见失分：立场先行但没有可执行的边界，或把\"数据安全\"和\"结论可靠性\"混成一件事",
+       "时长是上限：讲不满不扣分"
+      ],
+      "gap": "把原始数据贴进公开工具这件事已经发生了。你要谈的是\"以后怎么办\"，还是\"这次怎么处理\"，两者答案不同。"
+     },
+     {
+      "title": "\"细节决定成败\"你同意吗",
+      "seconds": 45,
+      "framework": "PREP",
+      "background": "新员工培训上有个环节叫\"一句话观点\"，培训师给了这句俗语，让你即兴说一分钟。你自己的经验里有支持它的例子：某次评价数据的偏差最后查到是装填时压实不够。也有反例：某次你把一个工艺参数抠到小数点后两位，结果整体方案因为方向错了全废。培训师说完就看着你，没有给你思考时间。",
+      "task": "培训师把话筒递过来。",
+      "brief": [
+       "评分看：是否给出了\"在什么条件下成立、在什么条件下不成立\"",
+       "常见失分：只讲一个例子就下结论，或两边各打五十大板",
+       "时长是上限：讲不满不扣分"
+      ],
+      "gap": "两个例子方向相反，你可以都讲（讲清条件），也可以只讲一个（承担被追问的风险）。"
+     }
+    ]
+   },
+   {
+    "id": "c10",
+    "name": "工作汇报",
+    "topics": [
+     {
+      "title": "季度进展，三段话讲完",
+      "seconds": 60,
+      "framework": "timeline",
+      "background": "季度汇报，你有一分钟。实际情况：上阶段做的三组评价全部完成，数据可用；现在卡在一个问题上——某组数据重复性不好，两次平行差了 5 个点，你还没定位原因；下阶段你打算做三件事，但装置排期只够做两件。领导上季度提醒过你\"汇报要有结论\"。在场的还有兄弟部门的人，他们关心的是能不能配合你的时间安排。",
+      "task": "投影仪上是你的一页数据图。",
+      "brief": [
+       "评分看：听众能否一句话说出\"做成了什么、卡在哪、要什么\"",
+       "常见失分：三件事都讲一遍导致超时，或把卡点藏在最后一句",
+       "时长是上限：讲不满不扣分"
+      ],
+      "gap": "下阶段三件事只能做两件。砍哪一件、要不要在这里说，是你的选择。"
+     },
+     {
+      "title": "延期两周，今天必须说",
+      "seconds": 60,
+      "framework": "report",
+      "background": "你负责的评价任务要延两周，今天必须向负责人汇报并给新时间点。延期有两条原因：装置排期被占十天（外部），你自己加了一组平行实验想夯实重复性（主动）。两周后能不能交，取决于装置排期是否顺利——如果再被占一次，可能还要延。负责人上个月刚强调过\"不要轻易改节点\"。",
+      "task": "负责人放下笔，看着你。",
+      "brief": [
+       "评分看：第一句是否给了结论与新时间点，后续是否说清不确定性和已采取的动作",
+       "常见失分：先铺垫原因再讲结论，或给一个自己也不确定的时间点",
+       "时长是上限：讲不满不扣分"
+      ],
+      "gap": "再被占一次就可能再延。这个风险现在说，会显得你不靠谱；不说，就是给了一个自己都不信的时间点。"
+     },
+     {
+      "title": "把一张数据图讲给不做这行的人",
+      "seconds": 60,
+      "framework": "report",
+      "background": "你要给院里非专业的同事讲一张图：催化剂活性随运行时间的变化曲线，图上有三条线，两个催化剂样品，一个跑了 500 小时，一个跑到 300 小时就断了。断的那条线，原因是当时装置出了问题，不是催化剂不行——但图上没有任何标注。听众里有两个人下个月要参与这个项目的预算评审。",
+      "task": "你把图投上去。",
+      "brief": [
+       "评分看：外行能否看懂\"这张图说明了什么、接下来怎么办\"",
+       "常见失分：逐条解释坐标轴和曲线形状，或对断线的原因含糊带过",
+       "时长是上限：讲不满不扣分"
+      ],
+      "gap": "断线的原因你要不要主动说——说了会引出\"那 500 小时的数据可不可信\"的追问，不说就是让听众自己误会。"
+     }
+    ]
+   },
+   {
+    "id": "c11",
+    "name": "方案建议",
+    "topics": [
+     {
+      "title": "提一个能提高实验效率的改进",
+      "seconds": 60,
+      "framework": "problem",
+      "background": "你们组的评价效率一直不高：每组评价要三天，主要时间花在升温还原和取样分析上。你有一个想法：把升温还原和前一批次重叠做，理论上每组能省半天。但这个改动需要改动装置的进气流程，动了就要重新做一次空白验证，会占用一周。组里另一位同事正在赶一批紧急数据，那一周正好是他用装置的时间。",
+      "task": "组会上，组长让你把想法说一下。",
+      "brief": [
+       "评分看：建议是否包含动作、谁做、什么时候，以及代价是什么",
+       "常见失分：只讲收益不讲验证成本，或把\"省半天\"说成\"提高效率\"这类没有量的话",
+       "时长是上限：讲不满不扣分"
+      ],
+      "gap": "会占用同事的紧急任务时间。你是当场提出这个冲突，还是先讲方案再让组长去协调，性质不同。"
+     },
+     {
+      "title": "跨部门协作，你需要对方出人",
+      "seconds": 60,
+      "framework": "meeting",
+      "background": "你的项目下个月要做一个连续七天的长周期评价，需要有人配合倒班，人手不够。你想请分析组支援两个人。分析组上个月已经支援过你们组一次，他们组长当时说\"下次得提前两周讲\"。你这次是提前五天才说。分析组最近也在赶自己的项目。你的项目数据会作为他们组申报材料的一部分——这一点他们不一定清楚。",
+      "task": "两个组联席会上，你要开这个口。",
+      "brief": [
+       "评分看：是否讲清要什么、为什么现在、对方能得到什么、需要对方定什么",
+       "常见失分：只讲自己的困难，或把对方上次的抱怨当成没听见",
+       "时长是上限：讲不满不扣分"
+      ],
+      "gap": "对方上次已经提过要提前两周。你要不要主动承认这次没做到，承认了可能直接被拒。"
+     },
+     {
+      "title": "建议换一条技术路线",
+      "seconds": 60,
+      "framework": "PREP",
+      "background": "你负责的项目按现有路线做了四个月，进展慢：目标产物选择性一直卡在 50% 左右上不去。你查文献发现另一条路线在类似体系上选择性更高，但需要换载体，工作量相当于重做前三个月。组里为这个项目已经投了不少资源，有人已经在这个路线上积累了大量数据。组长的倾向你大概知道——他去年说过\"不要轻易推翻已经验证过的东西\"。",
+      "task": "项目评审会上，你要不要说、怎么说。",
+      "brief": [
+       "评分看：是否给出明确建议、依据，以及推翻已有工作的代价",
+       "常见失分：只讲新路线好，不讲要重做三个月，或把建议说成试探",
+       "时长是上限：讲不满不扣分"
+      ],
+      "gap": "你要建议的是\"换路线\"还是\"并行做一小段验证\"？后者代价小但可能拿不到资源。"
+     }
+    ]
+   },
+   {
+    "id": "c12",
+    "name": "解释说明",
+    "topics": [
+     {
+      "title": "给外行解释一个专业术语",
+      "seconds": 30,
+      "framework": "PREP",
+      "background": "你要给院里做行政的同事解释\"选择性\"这个词——他们下周要帮你整理一份对外宣传材料，需要知道这个词大概什么意思。你的听众不知道催化剂、也不知道反应。他们最关心的问题是：这个词讲的是\"好不好\"还是\"贵不贵\"。你手边没有图，也来不及画。",
+      "task": "他们说：\"你就当我们完全不懂。\"",
+      "brief": [
+       "评分看：外行能不能用自己的话复述一遍，并且不产生错误理解",
+       "常见失分：用一个术语解释另一个术语，或举的例子跟听众生活完全无关",
+       "时长是上限：讲不满不扣分"
+      ],
+      "gap": "选择性的严格定义里包含\"已转化部分\"这个前提，讲清楚要多花十几秒。省略它，解释就变得不严谨。"
+     },
+     {
+      "title": "解释一组说不通的数据",
+      "seconds": 45,
+      "framework": "problem",
+      "background": "你做了一组评价，转化率正常，但选择性异常偏低——比历史数据低了近一半。你已经排除了三个可能：温度曲线正常、原料组成正常、催化剂批次检测合格。现在你倾向于第四个可能：装填时装填量偏少导致床层偏短、停留时间不够。但这个解释有个漏洞——如果停留时间不够，转化率通常也会跟着下降，而你的转化率是正常的。组长问你\"这组数据怎么回事\"。",
+      "task": "他手里拿着你的原始数据表。",
+      "brief": [
+       "评分看：是否讲清已排除什么、最可能是什么、这个解释的漏洞在哪、怎么验证",
+       "常见失分：把一个自相矛盾的解释讲得很确定，或罗列一堆可能性不做收敛",
+       "时长是上限：讲不满不扣分"
+      ],
+      "gap": "你自己也没想通为什么转化率没降。承认这一点，还是先给一个暂定解释并说明要验证，两种选择。"
+     },
+     {
+      "title": "你的结论跟上次不一样了",
+      "seconds": 60,
+      "framework": "PREP",
+      "background": "三个月前你在组会上讲过一个结论：某工艺条件对选择性影响不大。现在你有了新数据，同样的条件影响很明显，结论要改。当时听过你结论的两位同事今天都在场，其中一位已经按你上次的结论安排了下游实验。改结论的原因你比较清楚：新数据用了更长的评价时间和更接近实际工况的原料。",
+      "task": "组会上，你要讲这个新结论。",
+      "brief": [
+       "评分看：是否讲清\"为什么变\"和\"上次错在哪\"，以及边界在哪",
+       "常见失分：把改结论讲成\"数据补充后更完善\"，回避上次判断的问题",
+       "时长是上限：讲不满不扣分"
+      ],
+      "gap": "那位按旧结论安排实验的同事在场。你要不要当场提他的实验可能需要调整——提了是当众指出，提了也可能是必要的。"
+     }
+    ]
+   },
+   {
+    "id": "c13",
+    "name": "沟通协调",
+    "topics": [
+     {
+      "title": "会上两边僵住了，你来协调",
+      "seconds": 60,
+      "framework": "meeting",
+      "background": "研发组想再做两组平行实验确认重复性，工艺组认为现有数据够了要直接放大。双方已经僵持了十分钟，语气开始变冲。共同目标是下个月给出可放大的操作条件，这一点两边都认可。你是会议主持人。台下还有六个人在等结论，其中两位是别的部门的、只是旁听。研发组想加实验是因为他们自己也不完全确定重复性——这一点他们没有当众说出来，你是从会前沟通里知道的。",
+      "task": "两边都看着你。",
+      "brief": [
+       "评分看：是否让双方诉求都被听见，是否产出一个双方都能接受的下一步",
+       "常见失分：各打五十大板或强行表决，或把研发组私下告诉你的顾虑当众抖出来",
+       "时长是上限：讲不满不扣分"
+      ],
+      "gap": "研发组的真实顾虑是私下得到的。当众说出来会让他们被动，不说你的协调方案可能落不了地。"
+     },
+     {
+      "title": "争取另一个部门的支持",
+      "seconds": 60,
+      "framework": "meeting",
+      "background": "你的项目需要检测组配合做一批样品表征，共 30 个样，希望两周内出结果。检测组最近任务很满，按正常排期要一个月。你知道两件事：检测组上季度设备故障率高，他们自己也担心数据质量；你这批样品如果按 30 个全做，其中有 10 个是重复样，可以合并成 6 个。你不确定检测组知不知道这 10 个是重复样。",
+      "task": "你去找检测组组长谈。",
+      "brief": [
+       "评分看：是否讲清要什么、为什么现在、对方能得到什么、需要对方定什么",
+       "常见失分：只讲自己的时间压力，或把\"可合并\"这件事留到最后当筹码",
+       "时长是上限：讲不满不扣分"
+      ],
+      "gap": "那 10 个重复样现在就说出来，你的实际工作量会从 30 降到 16，说服力更强但也意味着你主动放弃了\"多测几个更保险\"的余地。"
+     },
+     {
+      "title": "把一个模糊的目标跟同事对齐",
+      "seconds": 45,
+      "framework": "problem",
+      "background": "组长在群里说\"这批催化剂的稳定性抓紧推进一下\"。你跟同事两个人负责这件事，但你们对这句话的理解不一样：你理解是先把评价条件定下来再跑长周期；同事理解是直接开始跑 500 小时，边跑边看。装置只有一台，两个做法不能同时做。同事已经开始准备直接跑了——试剂都配好了。",
+      "task": "你走进实验室，他正在配试剂。",
+      "brief": [
+       "评分看：是否讲清你的理解、模糊点在哪、怎么确认、各自下一步",
+       "常见失分：直接否定对方已经开始的工作，或把分歧捅到组长那里",
+       "时长是上限：讲不满不扣分"
+      ],
+      "gap": "他已经在配试剂了。你是现在打断，还是先让他跑一组再谈——后者浪费一组实验，前者可能伤和气。"
+     }
+    ]
+   },
+   {
+    "id": "c14",
+    "name": "说服推荐",
+    "topics": [
+     {
+      "title": "向决策者推荐一个方案",
+      "seconds": 45,
+      "framework": "PREP",
+      "background": "院里要定下一年度的技术方向，你要在评审会上推荐一个方案。你推荐的方案需要 300 万投入、周期两年，预期是打开一个新应用场景；另一个候选方案只需 80 万、周期半年，预期是优化现有产品。评审组里有两位明年要退休、可能更看重短期可见成果。你自己的项目跟这两个方案都不直接相关——你只是被请来提供技术意见的。",
+      "task": "评审组组长说\"你倾向哪个\"。",
+      "brief": [
+       "评分看：是否给出明确倾向、核心理由、证据，以及需要的决定",
+       "常见失分：把两个方案各夸一遍后说\"看院里权衡\"，或忽略评审组的实际关切",
+       "时长是上限：讲不满不扣分"
+      ],
+      "gap": "你自己的项目跟两个方案都无关——这一点要不要说明，说明了显得你客观，也显得你可能没投入。"
+     },
+     {
+      "title": "说服同事用你的方法",
+      "seconds": 45,
+      "framework": "PREP",
+      "background": "你想让同事在装填时改用你的方法：分层装填而不是一次装填。你自己的数据显示分层装填能减少床层偏流，你做过三次重复，两次有效、一次没差别。同事的顾虑是分层装填要多花两小时，而他的任务很紧。同事比你早来两年，经验比你多。",
+      "task": "你在茶水间遇到他。",
+      "brief": [
+       "评分看：是否讲清对方能得到什么、给一个低门槛的下一步",
+       "常见失分：把\"两次有效一次没差别\"说成\"三次都有效\"，或用职位压人",
+       "时长是上限：讲不满不扣分"
+      ],
+      "gap": "那一次\"没差别\"要不要主动说。说了削弱说服力，不说就是选择性汇报。"
+     },
+     {
+      "title": "向领导争取一个机会",
+      "seconds": 45,
+      "framework": "PREP",
+      "background": "院里有一个去外部机构做联合研究的名额，为期三个月。你想去。你知道三件事：这个名额通常给有独立项目经验的人，你目前只做过项目的一部分；另一个竞争者手上有一个完整项目；你自己手上有一个刚起步、还没立项的新方向，如果能去联合研究，回来正好可以支撑它。领导跟你不算熟，只知道你的名字和组别。",
+      "task": "你敲了领导办公室的门。",
+      "brief": [
+       "评分看：是否讲清要什么、为什么是你、证据、承诺交付什么",
+       "常见失分：只讲自己想去，或贬低竞争者",
+       "时长是上限：讲不满不扣分"
+      ],
+      "gap": "你的新方向还没立项。用它当理由，是显示你有规划，还是暴露你资历浅，取决于怎么讲。"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "instant",
+  "name": "瞬时反应",
+  "desc": "被点名、被质疑、被误解的那几秒。练的是在压力下先说什么、以及敢不敢承认不知道。",
+  "cats": [
+   {
+    "id": "c15",
+    "name": "会议提问",
+    "topics": [
+     {
+      "title": "会上被点名，对一个方案表态",
+      "seconds": 45,
+      "framework": "PREP",
+      "background": "评审会上正在讨论一个方案，主持人突然点名问你怎么看。你对这个方案的了解有限：只看过两页摘要，没看过原始数据，也没参与过前期讨论。方案里有一处跟你做过的体系相似，你隐约觉得那里的放大可能有问题，但你说不出具体是哪个参数。你上个月在这个会上做过一次发言，那次你讲了一个后来被证明偏乐观的判断。",
+      "task": "主持人说：\"你怎么看？\"",
+      "brief": [
+       "评分看：是否给出了明确的立场或明确的\"我现在给不了判断\"并说明缺什么",
+       "常见失分：为了不显得无知而硬表态，或含糊其辞两边留话",
+       "时长是上限：讲不满不扣分"
+      ],
+      "gap": "你上个月那次判断偏乐观。现在说\"我需要更多信息\"是谨慎，也可能被当成退缩。"
+     },
+     {
+      "title": "被追问一个你没准备的细节",
+      "seconds": 20,
+      "framework": "meeting",
+      "background": "你在会上汇报，汇报到一半被追问：\"这个样品的比表面积具体是多少？\"这个数你确实没带——它在原始数据表里，你汇报时只带了整理后的图。你可以现在让同事把表发过来，但会中断会议两分钟。台下有十几个人在等。",
+      "task": "问话的人还举着手。",
+      "brief": [
+       "评分看：是否说清\"我掌握到什么程度、什么时候能给\"，而不是猜一个数",
+       "常见失分：现场估一个数字，或说\"大概在某个范围\"这类不可追责的话",
+       "时长是上限：讲不满不扣分"
+      ],
+      "gap": "中断会议两分钟去拿数据，还是先说\"会后给\"？后者更快，但对方可能就是要这个数才能往下讨论。"
+     },
+     {
+      "title": "被问\"这个数怎么来的\"",
+      "seconds": 30,
+      "framework": "problem",
+      "background": "你汇报里用了一个转化率数字，有人问\"这个数怎么来的\"。实情是这个数是三次平行实验的平均值，其中一次偏高、一次偏低，你的图上只画了平均值，没有画误差棒。问话的人是你所在领域的资深同事，他上周刚在另一个项目上指出过类似的平均值误导问题。",
+      "task": "他说完，会议室安静了。",
+      "brief": [
+       "评分看：是否讲清来源、口径、以及不确定的地方",
+       "常见失分：只解释计算方法，不提三次之间的离散",
+       "时长是上限：讲不满不扣分"
+      ],
+      "gap": "三次实验的离散有多大，你要不要现在主动说出来——说了会削弱这个数的说服力。"
+     }
+    ]
+   },
+   {
+    "id": "c16",
+    "name": "日常接话",
+    "topics": [
+     {
+      "title": "临时被拉进一个讨论",
+      "seconds": 30,
+      "framework": "meeting",
+      "background": "你路过会议室，被叫进去：\"你正好在，来说一下这个。\"你完全不知道在讨论什么议题。会议室里四个人，其中一位正在讲数据，另一位刚反驳了一句。你听懂了大概在讨论某批催化剂的活性，但不知道他们已经讨论了多久、卡在哪。",
+      "task": "四个人都停下来看你。",
+      "brief": [
+       "评分看：是否先确认听到什么，再给出自己的定位和判断",
+       "常见失分：直接开始讲自己的看法，或一句话都不说只点头",
+       "时长是上限：讲不满不扣分"
+      ],
+      "gap": "你只听到了片段。你可以先问，也可以先说\"我听到了这两点，我的情况是这样的\"——后者快，但可能理解错。"
+     },
+     {
+      "title": "被问\"最近忙什么\"",
+      "seconds": 20,
+      "framework": "elevator",
+      "background": "食堂排队时遇到一位其他部门的同事，他随口问\"最近忙什么\"。你手上有两件事：一件是常规评价，做了三个月、进展正常；另一件是上周刚开始的一个新方向，还在查文献。对方所在的部门下个月有个项目可能需要催化剂方面的支持，你隐约听说过但不确定。",
+      "task": "他侧过头等你回答。",
+      "brief": [
+       "评分看：一句话能否让对方判断\"要不要找你\"",
+       "常见失分：把两件事都讲一遍超时，或把刚起步的事说得像有进展",
+       "时长是上限：讲不满不扣分"
+      ],
+      "gap": "对方可能带来合作机会，也可能只是寒暄。你不知道是哪一种，讲的深度不一样。"
+     },
+     {
+      "title": "被要求即兴说两句看法",
+      "seconds": 30,
+      "framework": "PREP",
+      "background": "组会上有人随口提了一个话题：\"现在做催化剂是不是越来越难发文章了。\"然后有人转头说\"你怎么看\"。你对这个话题没有专门研究，只知道一些零散情况：你自己的方向偏应用、发文章确实难；但你也知道有几个方向最近发得不错。提话题的人上个月刚抱怨过考核压力。",
+      "task": "几个人都看着你。",
+      "brief": [
+       "评分看：是否有一句明确观点 + 一个理由 + 一句收口",
+       "常见失分：只陈述现象不给判断，或顺着提问人的情绪说",
+       "时长是上限：讲不满不扣分"
+      ],
+      "gap": "提话题的人上个月抱怨过考核压力。你是就事论事，还是照顾他的处境，答案会不一样。"
+     }
+    ]
+   },
+   {
+    "id": "c17",
+    "name": "追问质疑",
+    "topics": [
+     {
+      "title": "你的数据被质疑不可靠",
+      "seconds": 60,
+      "framework": "problem",
+      "background": "你汇报了三组平行实验的 100 小时稳定性结果，一位资深同事说\"这个保持率波动这么小，不太真实吧\"。实情是：你一共做了五次平行，汇报时只列了最有代表性的三次；另外两次一次是 85%、一次是 93%，你没列是因为其中一次中途换过原料、另一次装置出现过一次短暂波动。这两次的原始数据都在，只是没进汇报。",
+      "task": "他把数据表推到你面前。",
+      "brief": [
+       "评分看：是否讲清验证方式，是否如实交代数据取舍及理由",
+       "常见失分：把没列的两次说成\"异常值剔除\"，或反过来否认做了五次",
+       "时长是上限：讲不满不扣分"
+      ],
+      "gap": "那两次没列的原因（换原料、装置波动）确实是技术理由，但你现在才说，也可能被听成事后找补。"
+     },
+     {
+      "title": "你的结论被当场否掉",
+      "seconds": 45,
+      "framework": "meeting",
+      "background": "你在会上提出一个结论，一位同事直接说\"我不同意\"，然后就不说了，没有给理由。这位同事在这类问题上向来谨慎，他反对的东西后来确实出过问题——但他也反对过后来被证明正确的东西。你自己的依据是两组数据，第一组支持你，第二组的结果比较模糊、你没有在汇报里提。",
+      "task": "会议室安静了几秒。",
+      "brief": [
+       "评分看：是否弄清对方反对的是什么，是否交代自己的依据与不足",
+       "常见失分：急于自证，或直接让步",
+       "时长是上限：讲不满不扣分"
+      ],
+      "gap": "第二组模糊数据要不要现在摆出来。摆出来是坦诚，也等于当场削弱自己的结论。"
+     },
+     {
+      "title": "被质疑\"你在夸大成果\"",
+      "seconds": 45,
+      "framework": "PREP",
+      "background": "你汇报时说\"催化效率提升明显\"，有人问\"是不是夸大\"。实际情况是：反应时间从 4 小时降到 3.2 小时，约 20%；这个结果只在实验室规模验证过，没有中试数据；而且 20% 这个数字是在一个特定底物浓度下测的，换浓度你还没试过。提问的人负责这个项目的下一阶段放大。",
+      "task": "他盯着你，等一个说法。",
+      "brief": [
+       "评分看：是否给出真实数字、澄清口径、说明适用边界",
+       "常见失分：把\"实验室规模\"这个边界留到最后一句，或用\"明显\"这类词继续含糊",
+       "时长是上限：讲不满不扣分"
+      ],
+      "gap": "换浓度没试过这件事，现在说了可能影响项目推进，不说就是让对方基于不完整的边界做决定。"
+     }
+    ]
+   },
+   {
+    "id": "c18",
+    "name": "礼貌拒绝",
+    "topics": [
+     {
+      "title": "拒绝一个额外任务",
+      "seconds": 30,
+      "framework": "problem",
+      "background": "同组同事找你：\"这个评价你帮我做一下呗，你熟，两天就能出。\"你手上已经有三个任务在跑，其中一个下周就要交。你确实熟这项评价——正因为熟，你知道他说的\"两天\"实际上要四天。他上个月帮你顶过一次班。",
+      "task": "他站在你工位旁边，手里拿着样品。",
+      "brief": [
+       "评分看：是否明确说能不能接、说明现状、是否给了替代方案",
+       "常见失分：含糊答应后拖期，或直接说\"没空\"不给理由",
+       "时长是上限：讲不满不扣分"
+      ],
+      "gap": "他上个月帮过你。这层人情要不要在拒绝里提，怎么提，说法差别很大。"
+     },
+     {
+      "title": "拒绝一个社交邀约",
+      "seconds": 20,
+      "framework": "elevator",
+      "background": "周末有个行业交流会后的聚餐，同组几个人约你一起去。你不太想去：这种场合你去了通常就是听别人聊，而且周六你确实想休息。但这次聚餐有两位你一直想认识的人会参加——是你上个月听说的、他们做的工作跟你新方向相关。你跟约你的人关系一般，之前已经拒绝过一次。",
+      "task": "他在群里 @ 了你。",
+      "brief": [
+       "评分看：是否简短、明确、不留虚假余地",
+       "常见失分：编一个容易被戳穿的理由，或含糊说\"我尽量\"",
+       "时长是上限：讲不满不扣分"
+      ],
+      "gap": "那两位你想认识的人会参加。要不要为了这个去，或者不去但请他帮忙引荐——后者可能显得功利。"
+     },
+     {
+      "title": "客户要一份你给不了的承诺",
+      "seconds": 45,
+      "framework": "problem",
+      "background": "客户要求你方提供一份书面承诺，\"保证催化剂在他们的工况下达到某个选择性指标\"。你的数据只在特定温度、空速和原料组成下成立，客户工况有一项超出了你的验证范围——他们的原料里含一种你没测过的组分。客户说\"不写这条我们没法往下走\"。你们组长上周说过\"这个客户不能丢\"。",
+      "task": "会议室里，客户的技术负责人在等你答复。",
+      "brief": [
+       "评分看：是否讲清限制、给出能提供的替代材料",
+       "常见失分：为了保住客户签一份自己都不信的东西，或拒绝得太硬不留台阶",
+       "时长是上限：讲不满不扣分"
+      ],
+      "gap": "客户工况里那种没测过的组分，你可以说\"需要补一组实验\"，但补实验需要时间和预算，这个成本要不要现在摆出来。"
+     }
+    ]
+   },
+   {
+    "id": "c19",
+    "name": "误会澄清",
+    "topics": [
+     {
+      "title": "被理解成反对某个方案",
+      "seconds": 30,
+      "framework": "meeting",
+      "background": "会上你提了一个问题：\"这个方案的空速范围怎么定的？\"之后有人在会后说\"他反对这个方案\"。实际上你不反对，你只是不知道空速范围依据什么——你甚至倾向于这个方案可行。传话的人跟方案负责人关系很好。方案负责人今天在电梯里遇到你，态度明显冷淡。",
+      "task": "电梯里就你们两个人。",
+      "brief": [
+       "评分看：是否讲清你的真实立场和依据，不带情绪",
+       "常见失分：急于撇清而贬低传话的人，或解释过多显得心虚",
+       "时长是上限：讲不满不扣分"
+      ],
+      "gap": "你可以直接澄清，也可以顺带问一句\"你听到的说法是什么\"——后者能拿到信息，但也可能把传话的人牵扯进来。"
+     },
+     {
+      "title": "你的话被断章取义",
+      "seconds": 30,
+      "framework": "meeting",
+      "background": "你在上次会上说过\"这个数据还不能支撑结论\"。这句话被传成了\"他说这个项目数据不行\"。传话过程中少了你的上下文：你当时说的是\"这批数据还不能支撑结论，需要补一组\"。项目负责人今天在会上直接引用了这个说法，用来质疑整个项目的必要性。",
+      "task": "他刚说完，全场看着你。",
+      "brief": [
+       "评分看：是否先复述被截取的话，再补完整语境，再给真实结论",
+       "常见失分：先辩解\"我不是那个意思\"，或把重点放在传话的人身上",
+       "时长是上限：讲不满不扣分"
+      ],
+      "gap": "你补的那组数据其实也没做完。现在澄清会不会引出\"那数据呢\"这个你答不上的问题。"
+     },
+     {
+      "title": "被当成答应了某件事",
+      "seconds": 30,
+      "framework": "meeting",
+      "background": "上个会上有人说\"那这个就由你来跟进吧\"，你当时正在记笔记、没有明确回应。现在散会了，组长在群里说\"这件事你跟一下\"。你回想当时的情况：你确实没有说同意，但你也没有说不同意——你在忙着记另一件事。这件事需要占用你接下来三周的时间，而你手上已经排满了。",
+      "task": "群里已经有人回复\"收到\"了。",
+      "brief": [
+       "评分看：是否讲清当时情况、你的理解、以及后续安排",
+       "常见失分：现在才说\"我没答应\"显得像推活，或默默接下来然后拖期",
+       "时长是上限：讲不满不扣分"
+      ],
+      "gap": "群里已经有人回\"收到\"了。当众纠正显得你在推责任，私下找组长说又像背着人。"
+     }
+    ]
+   },
+   {
+    "id": "c20",
+    "name": "情绪安抚",
+    "topics": [
+     {
+      "title": "同事说他不适合做这个",
+      "seconds": 45,
+      "framework": "meeting",
+      "background": "一位同事连续三天评价失败，今天在工位上说\"我是不是不适合做这个\"。你观察到的情况是：他每次失败都在认真排查，已经排除了温度、原料和装填三个变量；他上个月独立完成过一组难度更高的评价。他比你晚来一年。你自己手上也有任务在跑，今天必须交。",
+      "task": "他抬头看着你。",
+      "brief": [
+       "评分看：是否先接住情绪，再给一个具体事实和一个小动作",
+       "常见失分：讲大道理、拿自己举例说\"我也这样过\"，或急着帮他分析技术问题",
+       "时长是上限：讲不满不扣分"
+      ],
+      "gap": "你今天必须交自己的任务。你是现在停下来陪他，还是先说几句再回去——他能接受哪种，你不确定。"
+     },
+     {
+      "title": "客户在电话里发火",
+      "seconds": 45,
+      "framework": "meeting",
+      "background": "客户因为一批催化剂样品延迟到货打来电话，语气很冲，说\"影响了我们的生产计划\"。延迟确实是你方原因：第三方检测排队加上复测。客户装置的停车检修窗口是固定的，错过要再等一个月——这一点你是知道的，但客户不确定你知不知道。你现在能确定的只有：样品已经做完、检测报告下周二出、寄送需要两天。",
+      "task": "电话那头还在说。",
+      "brief": [
+       "评分看：是否先接住不满、给出确定的时间点和具体动作",
+       "常见失分：先解释原因（听起来像辩解），或承诺一个自己做不到的时间",
+       "时长是上限：讲不满不扣分"
+      ],
+      "gap": "检测报告下周二出——如果检测再出问题，你的时间点就不成立。你要不要把这个风险现在说出来。"
+     },
+     {
+      "title": "团队因为组织调整而焦虑",
+      "seconds": 45,
+      "framework": "report",
+      "background": "部门宣布下个月组织架构调整，团队里流传各种说法，有人担心岗位变动。你知道的也有限，但有两件事是确定的：现有项目不变、人员不裁。至于谁会调到哪个组、新组长是谁，你不知道。团队里有两位同事今天在私下问其他人\"你听到什么消息了吗\"，气氛明显不对。",
+      "task": "周会上，组长让你先说几句。",
+      "brief": [
+       "评分看：是否承认不确定性、给出已知事实和一个确定动作",
+       "常见失分：把不确定的事说得确定，或只说\"大家别想太多\"",
+       "时长是上限：讲不满不扣分"
+      ],
+      "gap": "你不知道新组长是谁。如果你自己被调走，你今天说的这些话会很尴尬——要不要考虑这一层，是你的选择。"
+     }
+    ]
+   },
+   {
+    "id": "c21",
+    "name": "冲突应对",
+    "topics": [
+     {
+      "title": "两个人在会上吵起来，你是主持人",
+      "seconds": 30,
+      "framework": "meeting",
+      "background": "会上两个人为一个数据能不能对外发布争执起来：一个说必须发、不然合作方无法复现；另一个说绝对不能发、涉及未发表数据。声音越来越大，其他人都沉默了。你是主持人。你知道两个额外情况：那份数据其实已经在上个月的对外报告里用了摘要；其中一位同事的导师是这项数据的原始作者。",
+      "task": "两个人同时转向你。",
+      "brief": [
+       "评分看：是否先让场面停下，再把双方要点讲清，再把讨论拉回议题",
+       "常见失分：只做和事佬不解决议题，或当众站边",
+       "时长是上限：讲不满不扣分"
+      ],
+      "gap": "数据摘要已经对外用过这件事，说出来会让\"不能发\"那一方被动，也可能让整件事的讨论方向改变。"
+     },
+     {
+      "title": "被当众指责",
+      "seconds": 45,
+      "framework": "meeting",
+      "background": "会上有人直接说：\"这个数据是你算错的吧，你上次就出过错。\"你上次的错误是三个月前的一次单位换算，那次是你自己发现并报出来的。这次的数据你核过两遍，你认为是没问题的——但你也不敢说百分之百，因为原始表里有一列的格式比较特殊。指责你的人是这次项目的直接受益方，如果你算错了他的实验要重做。",
+      "task": "全场都在看你。",
+      "brief": [
+       "评分看：是否不反击、复述指责、给出事实和边界",
+       "常见失分：情绪化回应，或过度自证把会议拖长",
+       "时长是上限：讲不满不扣分"
+      ],
+      "gap": "原始表里那一列格式特殊，你不敢说百分之百。现在是当场核，还是说\"我需要核对后回复\"——后者拖时间，前者可能当场出丑。"
+     },
+     {
+      "title": "你和同事的方案完全对立",
+      "seconds": 60,
+      "framework": "meeting",
+      "background": "你主张先做稳定性长周期评价，同事主张先做活性条件优化，两人已经争论了十几分钟。两人都认为自己有依据，也都能说出对方方案的缺点。共同目标是两个月后交出可放大的条件。装置只有一台，两个方案都要占用它，资源不够同时做。同事的方案已经做了一部分前期工作，停下来会有损失；你的方案还没开始。",
+      "task": "会议主持人说\"你们两个自己商量一下\"。",
+      "brief": [
+       "评分看：是否讲清分歧、共同目标、以及一个可验证的判据",
+       "常见失分：折中到两边都不做，或用\"我可以让步\"来结束争论",
+       "时长是上限：讲不满不扣分"
+      ],
+      "gap": "同事的前期工作有沉没成本，你的方案零基础。你可以提议一个验证性实验来分胜负，也可以让一方先做——后者意味着有人要放弃。"
+     }
+    ]
+   },
+   {
+    "id": "c22",
+    "name": "临时救场",
+    "topics": [
+     {
+      "title": "会议冷场了",
+      "seconds": 20,
+      "framework": "meeting",
+      "background": "你主持的讨论会，抛出一个问题后三十秒没人说话。在场有八个人：三位资深同事、三位新人、两位其他部门的人。那三位资深同事里，有一位上个月明确说过\"这个方向我不看好\"；新人们看起来是不敢说。你自己对这个问题的答案是有初步看法的，但你的看法跟那位资深同事相反。",
+      "task": "八双眼睛看着你。",
+      "brief": [
+       "评分看：是否把话头递出去，而不是自己讲完",
+       "常见失分：自己开始长篇大论，或点名让人下不来台",
+       "时长是上限：讲不满不扣分"
+      ],
+      "gap": "你先讲自己的看法会带动讨论方向，也可能因为跟资深同事相反而让场面更僵。"
+     },
+     {
+      "title": "你刚说错了一句话",
+      "seconds": 15,
+      "framework": "meeting",
+      "background": "你正在汇报，说到一个数字时口误了——把\"选择性 76%\"说成了\"86%\"。你立刻意识到了。台下有人在记笔记，其中一位是下个月要引用你这组数据写材料的人。汇报还剩三分钟，逻辑主线在后面。",
+      "task": "你刚说完那个数字。",
+      "brief": [
+       "评分看：是否立即更正、不解释过多、继续主线",
+       "常见失分：为了一个数字中断整条主线，或假装没发生继续往下讲",
+       "时长是上限：讲不满不扣分"
+      ],
+      "gap": "更正会不会打断你后面的节奏；不更正那位同事的材料里就会留下一个错数。"
+     },
+     {
+      "title": "你的时间被砍掉一半",
+      "seconds": 20,
+      "framework": "report",
+      "background": "你原定三分钟的汇报，临时被通知只有一分半。前面已经有人超时了。你的三分钟内容是：一个结论、三个支撑数据、一张对比图、以及一个需要评审组决定的事项。评审组最关心的是最后那件事——要不要批准下一步的投入。但那件事的成立依赖于前面那些数据。",
+      "task": "主持人说：\"抓紧，只有一分半。\"",
+      "brief": [
+       "评分看：是否保住最关键的信息，而不是均匀压缩",
+       "常见失分：把三分钟内容加速念完，或砍掉结论只讲数据",
+       "时长是上限：讲不满不扣分"
+      ],
+      "gap": "直接跳到\"要批准投入\"，会被问\"凭什么\"；先讲数据，可能讲不到决定那件事。"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "long",
+  "name": "长时论述",
+  "desc": "两到三分钟的完整陈述。练的是在信息过载、多方冲突的场合里做出取舍并承担它。",
+  "cats": [
+   {
+    "id": "c24",
+    "name": "决策陈述",
+    "topics": [
+     {
+      "title": "五个项目抢一笔预算，你只能保两个",
+      "seconds": 120,
+      "framework": "tradeoff",
+      "background": "你是研究部某组的副组长。院里给了一笔 800 万的年度增量预算，只够完整支撑两个方向。候选有五个：\n\nA. 碳四烯烃骨架异构催化剂的寿命攻关——已有中试数据，装置上跑过两轮，问题是 800 小时后选择性掉 8 个点，原因未定位。投入约 350 万，周期 10 个月。\nB. 轻石脑油加氢裂化制乙烷丙烷的新方向——目前只有文献调研和初步实验，催化剂体系还没定型。投入约 400 万，周期 18 个月，两年内不会有中试数据。\nC. 与外部高校共建机理表征平台——能解决 A 的\"原因未定位\"，也能服务其他课题，但平台本身不产出成果。投入约 280 万，建设期 8 个月。\nD. 现有评价装置的在线监测系统升级——能提高所有评价数据的可靠性、减少重复实验。投入约 150 万，见效快，但技术含量低，评不上成果。\nE. 一个已经到期的横向项目续约——客户明确表示愿意续，续约能带来现金流和一套真实工况数据，但会占用组里一半人力。投入约 100 万。\n\n约束条件：五个方向不能都做；A 和 C 有依赖关系；E 如果不续约，客户可能转向竞争对手；组里一位骨干明年要调走，他目前是 A 和 B 的主力。\n\n院领导要你当面说清你选哪两个、以及为什么。",
+      "task": "院领导说：\"你说说你的想法。\"",
+      "brief": [
+       "评分看：是否明确选出两个、讲清为什么是它们而不是另外三个、代价由谁承担、什么条件下你会改主意",
+       "常见失分：选三个然后说\"其余的再争取\"，或只讲所选方向的优点不谈放弃了什么",
+       "时长是上限：讲不满不扣分"
+      ],
+      "gap": "A 和 C 有依赖关系，单独选一个可能不成立；E 不续约有客户流失风险；骨干明年调走会改变人力算式。这些约束怎么排优先级，是你必须自己定的。"
+     },
+     {
+      "title": "装置停车检修窗口只有一个，你的实验排不进全部",
+      "seconds": 120,
+      "framework": "tradeoff",
+      "background": "你是催化剂评价组的负责人。装置下月有一次计划内停车检修，窗口 12 天。检修期间装置不能做评价，但检修前后各有几天低负荷期，可以插入少量实验。目前有四组实验想占用这段时间：\n\n第一组：某批次催化剂的重复性验证，需要连续 7 天。\n第二组：一次工艺条件探索，需要做 20 个条件点，每个点 6 小时，共 5 天。\n第三组：一个长周期稳定性实验的中间取样点，错过这个点，整组数据作废。\n第四组：兄弟部门委托的一批样品评价，8 个样，共 4 天。\n\n约束条件：低负荷期总共只有 8 天，四组实验加起来需要 16 天以上。第一组和第三组不能拆开做；第四组的委托方上个月已经催过一次；兄弟部门下个月也有自己的检修计划，错过就要等到三个月后。\n\n还有几个你才知道的细节：第三组的中间取样点其实有 ±12 小时的容差，不是错过就立刻作废，但取样点偏移会让前后数据无法对齐；第一组的重复性验证已经做过两次、结果一致，这次是第三次，做完就能定论；第四组的 8 个样里有 3 个是加急样，客户在合同里写了延期赔付条款，金额你不知道。\n\n另外，检修期间装置要换一批管线，检修后前两天处于磨合期，这两天做出来的数据历史上波动偏大。\n\n部门主任让你给一个排期方案，并说明哪些实验要放弃。",
+      "task": "主任说：\"时间就这么多，你排一下。\"",
+      "brief": [
+       "评分看：是否给出明确排期、讲清取舍依据、说明被放弃的那几组怎么办",
+       "常见失分：把四组压缩成\"分两批做\"这类无法执行的方案，或不交代放弃项的后果",
+       "时长是上限：讲不满不扣分"
+      ],
+      "gap": "第三组错过取样点整组数据作废——但那组数据已经做了四个月。第一组和第四组都涉及外部承诺。你必须自己决定\"作废\"和\"失信\"哪个更不可接受。"
+     },
+     {
+      "title": "发现一个已经对外发布的数据有问题",
+      "seconds": 120,
+      "framework": "tradeoff",
+      "background": "你在复核一份三个月前对外发布的技术报告时，发现其中一个数据有问题：报告里写的某批次催化剂的活性保持率是 92%，但原始记录显示那次实验在第 180 小时因为装置故障中断过，实际有效运行时间只有 130 小时。92% 这个数是按 130 小时算的，但报告里的表述让人理解为 500 小时的保持率。\n\n这份报告已经发给了三家合作方，其中一家正在用它做装置改造的可行性判断。报告的作者是组里一位资深同事，他当时并不知道实验中断这件事——原始记录里那一行写在备注栏里，不在主表。\n\n你手上现在有三种选择：\n一、主动向三家合作方发更正函；\n二、只通知正在用它做决策的那一家；\n三、先内部核实清楚再决定要不要对外说。\n\n内部核实大约需要两周（要找到当时的装置日志）。组长的态度你大概知道——他倾向于\"不要自己把事情搞大\"。那位资深同事下个月要评职称。\n\n你手上有几个可以立刻核实的事实：报告正文第 6 页的原文是\"连续运行 500 小时，活性保持率 92%\"，没有标注任何限定条件；第 14 页的附表里那次实验的运行时长一栏写的是 130 小时；原始记录本上第 180 小时那一行确实有备注，字迹潦草，写的是\"装置故障，停机检修，恢复后继续\"。三份材料指向同一个事实，但只有把三份放在一起才看得出来。\n\n那家正在用它做改造决策的合作方，你上个月跟他们技术员通过电话，当时他提到\"我们准备按 500 小时这个数做余量设计\"。这句话你没有录音，也没有书面记录，只是记得。",
+      "task": "你必须在这周内给出处理意见。",
+      "brief": [
+       "评分看：是否明确选了处理路径、讲清代价、说明被影响的人怎么办、以及什么条件下会改变决定",
+       "常见失分：只讲\"应该诚实\"这类原则，或把责任推给原始记录的格式问题",
+       "时长是上限：讲不满不扣分"
+      ],
+      "gap": "两周内部核实期内，那家合作方可能已经基于错误数据做了改造决策。你要先发更正再核实，还是先核实——这两条路都有代价，你得自己认。"
+     },
+     {
+      "title": "你是唯一懂这套装置的人，现在要把它交出去",
+      "seconds": 120,
+      "framework": "tradeoff",
+      "background": "你负责的一套评价装置已经运行了六年，装置的很多\"脾气\"只写在你的脑子里：哪些部位容易积碳、哪段管路要在特定温度下保温、哪个阀门的开度不能超过三分之一、报警响了之后先看哪个点。这套装置下个月要交给另一个组使用，交接期三周。\n\n目前的情况：\n一、装置没有完整的操作文档，只有一份三年前的 SOP，里面至少有五处跟现在实际做法不一致。\n二、接手的组有四个人，其中一位做过类似装置但不是这一台，另一位是新人。\n三、你自己下个月要开始一个新项目，交接期只有三周，之后你不能随叫随到。\n\n你脑子里的东西大致分三类：一类是写下来就能用的（温度程序、阀门开度范围、常规故障处理）；一类是知道但很难写清楚的（\"这个声音不对\"、\"这个温度曲线看着别扭\"这类判断）；还有一类是你自己也没完全弄明白的（上次小故障的原因、某段管路为什么必须保温）。\n\n接手方的四个人里，做过类似装置的那位下个月还要出差一周；新人之前只做过样品前处理，没上过装置。交接期里你能实际带他们上手的时间，按装置排期算只有十天左右。\n\n还有一件麻烦事：那五处跟 SOP 不一致的地方，其中有两处是三年前一次事故之后改的，改的原因写在会议纪要里，但纪要在档案室、没进 SOP；另三处是大家图省事慢慢改出来的，没有任何记录。\n四、上个月装置出过一次小故障，那次的原因你到现在没定论，只做了临时处理。\n\n部门主任让你在三周内完成交接，并说明哪些东西必须写进文档、哪些可以口头交代。",
+      "task": "主任问：\"三周够不够？不够我再给你一周。\"",
+      "brief": [
+       "评分看：是否讲清交接范围与优先级、哪些必须文档化、哪些风险你不带走、以及你要求的边界",
+       "常见失分：说\"三周够了\"然后把自己变成永久售后，或罗列一堆细节不做排序",
+       "时长是上限：讲不满不扣分"
+      ],
+      "gap": "上次小故障的原因没定论——这件事写进文档会让接手方对装置失去信心，不写就是把一个已知隐患交出去。你要自己判断。"
+     }
+    ]
+   },
+   {
+    "id": "c25",
+    "name": "提案论证",
+    "topics": [
+     {
+      "title": "申请把一条中试线的产能分给你一半",
+      "seconds": 120,
+      "framework": "proposal",
+      "background": "你负责一个新方向，需要中试验证。中试线目前由另一个组使用，产能已排满，全年只有一次检修期能插入新任务。你想申请把检修期前后的两周产能分给你的项目。\n\n你的项目情况：\n一、实验室数据已经做了 6 个月，催化剂体系基本定型，转化率和选择性在实验室规模上达到目标。\n二、还缺一组关键数据——长周期稳定性，实验室最长只做到 200 小时。\n三、中试如果成功，下游客户已经表示愿意接；中试如果失败，前 6 个月的工作基本归零。\n\n占用方的情况：\n一、他们正在赶一个已经延过期的横向项目，检修期前后那两周原本是他们补数据的时间。\n二、他们的项目负责人跟你关系不错，上次还借过你装置。\n三、他们组今年的项目经费有一半靠这个横向项目。\n\n你需要向中试线的管理方（一位副院长）当面提案。管理方最关心的是产能利用率和风险，中试失败的记录会影响他明年的排产计划。\n\n你手上关于中试风险的判断依据是：实验室做了 6 个月、累计 40 多组实验，其中重复性验证做过 3 轮、结果一致；你做过一次 200 小时稳定性，活性保持率 87%，但那次的空速比目标工况低 20%；你做过一次模拟放大实验（把装填量放大 20 倍），选择性掉了 3 个点，原因你认为是传热问题，但没有验证。\n\n中试线的实际约束你还知道一些：那条线每年实际有效运行时间大约 9 个月，其余时间在检修和调试；上一次插入新任务的记录是两年前，那次的中试成功了，但那个项目现在还没工业化；中试线目前有 3 名操作工，其中 2 名是新来的。",
+      "task": "副院长说：\"你说说，为什么要把这两周给你。\"",
+      "brief": [
+       "评分看：是否讲清要什么决定、现状与约束、方案与依据、最强反对意见及回应、风险与验证方式",
+       "常见失分：只讲自己的项目多重要，不回应\"占用方怎么办\"和\"失败了算谁的\"",
+       "时长是上限：讲不满不扣分"
+      ],
+      "gap": "你缺长周期稳定性数据这件事，说出来会削弱\"已经准备好中试\"的说服力，不说就是把风险藏到中试阶段。你要自己决定怎么摆。"
+     },
+     {
+      "title": "提议把一个评价标准改掉",
+      "seconds": 120,
+      "framework": "proposal",
+      "background": "你们组沿用了一套评价标准五年：以转化率作为主要指标，选择性作为参考。这套标准写在组里的作业文件里，也被写进了两份对外技术协议。\n\n你现在有理由提议改掉它：在你的体系上，转化率和选择性出现了明显的此消彼长，按现行标准选出来的\"最优条件\"，在实际工况下并不是最好的。支撑这个判断的数据你有三组，但其中一组是在非标准条件下做的。\n\n反对改标准的理由也存在，而且很实在：\n一、现行标准是五年数据的共同口径，改了之后历史数据不能直接对比。\n二、对外协议里已经写死了这个指标，改标准可能触发协议修订。\n三、组里一位资深同事是靠这套标准建立的评价体系，他明年还要用历史数据写总结。\n\n评审会要你正式提这个议案。\n\n你手上还有几个具体情况需要交代：过去五年按现行标准积累的历史数据大约有 400 组，都存在同一个数据库里，口径一致；两份对外技术协议里写死的是\"转化率不低于 X%\"这个下限，没有写选择性的具体数值；改标准后需要重新标定历史数据，按你的估算大约要两周人力，而且标定只能做近似换算、无法完全等价。\n\n另外，你提议改标准的直接动因来自你手头这个项目，而这个项目明年才到中试阶段；组里今年要结题的两个项目都是按现行标准做的，明年结题的项目有三个已经做了一半。\n\n评审会成员包括：起草现行标准的那位资深同事、组里负责对外协议的法务接口人、以及两位没有参与过评价工作的院领导。",
+      "task": "评审会主持人说：\"你的提议是什么，说说理由。\"",
+      "brief": [
+       "评分看：是否明确提出要改什么、讲清依据、主动提出最强反对意见并给出回应、以及过渡期怎么办",
+       "常见失分：只讲现行标准的缺陷，不谈历史数据怎么办和协议怎么改",
+       "时长是上限：讲不满不扣分"
+      ],
+      "gap": "三组支撑数据里有一组是非标准条件下做的——这组数据要不要用、怎么用，是你的选择。用它会削弱严谨性，不用可能论证不够。"
+     },
+     {
+      "title": "建议把一个做了两年的方向停掉",
+      "seconds": 120,
+      "framework": "proposal",
+      "background": "你负责的一个方向做了两年，投入了约 600 万和两名骨干人力。目前的状态是：催化剂体系能跑通，指标能达到目标的 70% 左右，但剩下那 30% 卡在一个机理问题上，两年没有突破。这个方向当初立项时的判断依据是\"三年内能达到中试水平\"，现在按现有进展看，三年做不到。\n\n你手上还有一些没做完的事：\n一、有一批发明专利还在实质审查阶段，停掉可能影响授权。\n二、有一篇论文刚投稿，审稿意见回来了，要补两组数据。\n三、有一位研究生（联合培养）的学位论文依赖这个方向的数据。\n\n如果你建议停掉，两名骨干可以转到另一个更有希望的方向，那个方向目前缺人。如果不停，继续做下去的边际产出你自己判断不高。\n\n组长的态度是\"再给半年看看\"，院里的年度评审在三个月后。\n\n你掌握的其他情况：那个卡住的机理问题，去年请外部专家看过一次，专家的判断是\"这个体系在这个条件下很难突破\"，但他同时说了另一句话——如果换一种载体，机理可能完全不同，而换载体的实验你们从来没做过。两名骨干里有一位明年要评副高，他的业绩主要来自这个方向；另一位上个月已经开始参与另一个方向的预研了。\n\n专利那件事：两件发明专利都在实质审查阶段，如果现在停掉不再做实验，答复审查意见时可能拿不出足够的实施例，授权概率会下降。论文那篇审稿意见要求补两组数据，预计需要两个月；研究生的学位论文需要三章数据，现在有两章，第三章缺的正是那个机理部分。",
+      "task": "院里要你做一个方向评估汇报。",
+      "brief": [
+       "评分看：是否明确给出停或不停的建议、讲清依据、交代没做完的事怎么处理、以及代价由谁承担",
+       "常见失分：把建议说成\"请领导决定\"，或只讲数据不讲人和事的收尾",
+       "时长是上限：讲不满不扣分"
+      ],
+      "gap": "专利、论文、研究生的学位论文都压在这个方向上。停掉的时间点选在什么时候，直接决定这三件事的损失大小——你必须自己选。"
+     },
+     {
+      "title": "申请建一套在线分析系统",
+      "seconds": 120,
+      "framework": "proposal",
+      "background": "你们组现在做评价是离线取样、送分析室、第二天出结果。问题在于：一次评价做三天，其中一天半在等分析结果；而且离线取样本身有误差——你发现过同一条件下两次取样差 5 个点的情况，但没法追溯是取样问题还是催化剂问题。\n\n你想申请建一套在线分析系统，能实时看产物分布。初步询价 120 万，安装调试三个月，还需要改造现有装置的取样口（约 20 万）。\n\n反对意见很明确：\n一、120 万相当于组里半年的常规经费。\n二、装置目前的使用率已经很高，改造期间要停两个月。\n三、在线分析和离线分析的口径需要做一致性验证，这个验证本身要三个月，验证期间两种数据并存会增加工作量。\n四、兄弟组有一套类似的系统，买了三年，使用率不到 30%，因为维护比想象的麻烦。\n\n经费评审会上你要提这个申请。评审组里有设备处的人，他们关心维护成本；有财务的人，他们关心投资回收期。\n\n你做过一些量化工作：现在每组评价约 36 小时在等分析结果；如果在线系统能把等待压到 6 小时以内，每组能省一天左右，组里每年约 60 组评价，理论上多出 20 组。这个数是按理想状态算的。\n\n取样误差那件事你也有数据：过去一年里有 5 次出现同一条件下两次取样差 5 个点以上的情况，其中 2 次最后追溯到是取样操作问题，1 次是分析仪器问题，剩下 2 次至今没定论。\n\n兄弟组那套系统你问过他们的操作员：第一年用得多，第二年因标定漂移和维护复杂，频率掉到每月两三次，现在的做法是\"关键实验用在线、常规实验仍离线\"。",
+      "task": "评审组说：\"你先说说为什么要买。\"",
+      "brief": [
+       "评分看：是否讲清要什么决定、收益怎么量化、主动提出最强反对意见并回应、风险与验证方式",
+       "常见失分：只讲\"效率会提高\"这类无量化的收益，或回避兄弟组使用率低这个反例",
+       "时长是上限：讲不满不扣分"
+      ],
+      "gap": "兄弟组那套系统使用率不到 30% 这个反例，你要不要主动提。提了必须给出\"为什么我们不会这样\"的依据，不提评审组也会问。"
+     }
+    ]
+   },
+   {
+    "id": "c26",
+    "name": "争议答辩",
+    "topics": [
+     {
+      "title": "你的中试数据跟实验室数据对不上",
+      "seconds": 120,
+      "framework": "defend",
+      "background": "你的项目在实验室规模上表现良好，转化率 82%、选择性 74%。中试第一次开车，数据掉到转化率 68%、选择性 61%。中试方在报告里写\"实验室数据不可放大\"。\n\n你已经排查的方向：\n一、温度——中试反应器的测温点位置跟实验室不同，实验室测的是催化剂床层中心，中试测的是反应器出口。\n二、原料——中试用的是工业级原料，含微量杂质，实验室用的是分析纯。\n三、空速——中试为了安全把空速降低了 15%。\n四、装填——中试装填量是实验室的 500 倍，装填密度和床层高度都不同。\n\n这四个方向你都没有完成验证。目前最可能是原料问题，因为你在实验室做过一次模拟：人为加入 50 ppm 杂质，选择性掉了 8 个点。但这只是一次实验，没有重复。温度那个方向你怀疑影响更大，但没有数据。\n\n评审会上，评审组要你解释为什么数据对不上。评审组里有一位是当初支持你立项的人，另一位一直对这条路线持怀疑态度。\n\n还有几个没在排查清单里的因素：\n一、中试用的催化剂是三个月前的批次，实验室数据是半年前的批次，制备参数一致但原料供应商换过一次。\n二、中试反应器内径是实验室的 8 倍，线速度差异很大，你没做过流体力学核算。\n三、中试装置开车前做过化学清洗，残留量你问过，对方说\"按规程冲洗过了\"，没给检测报告。\n四、实验室那组 82% 是 4 次取平均，4 次之间离散 ±2 个点。\n\n评审会还要求你给出一个时间点：什么时候能给出可用的中试数据。你现在完全没有把握。",
+      "task": "评审组说：\"你先解释一下这个差异。\"",
+      "brief": [
+       "评分看：是否先界定问题边界、把已证实/推测/未知三层分开、给出验证方式、说明结论的适用条件",
+       "常见失分：把四个方向平均用力各讲一段，或把最可能的原因讲成确定的原因",
+       "时长是上限：讲不满不扣分"
+      ],
+      "gap": "原料那个方向只有一次实验、没有重复，而且你怀疑温度影响更大。讲哪个作为主线、要不要承认你更怀疑另一个，是你的判断。"
+     },
+     {
+      "title": "有人提出你的方法存在系统偏差",
+      "seconds": 120,
+      "framework": "defend",
+      "background": "你在一次技术交流会上介绍了你们组的评价方法。散会后，一位外部专家私下向你指出：\"你们这个方法有个系统偏差，测出来的选择性会系统性偏高。\"他说得比较具体：你们的取样点设在反应器出口、而没有在催化剂床层之后立即取样，中间有一段管线会发生副反应，所以测到的是\"经过副反应之后\"的产物分布。\n\n你回去核了一下，发现他说的管线确实存在，那段管线的温度维持在 300℃，而你的反应温度是 280℃。但你也发现两件他不知道的事：\n一、你们做过一次空白实验——不装催化剂、只通原料、同样温度走一遍管线，产物里确实有少量副产物，但量级很小。\n二、你们组三年前的一份报告里做过对比：把取样点前移之后重测，选择性低了 1.5 个点。那份报告当时没有引起重视，作者已经离职。\n\n空白实验的数据你已经找不到了，只记得\"量级很小\"这个结论。那份三年前的报告原文在，但结论那段写得比较含糊。\n\n你要在下一次交流会上回应这个质疑。\n\n你又核了一遍材料，情况更复杂：\n一、管线温度设定 300℃，但有保温和伴热，两年前实测管壁约 285℃，之后没再测过。\n二、你们评价的反应温度范围是 260–300℃。若管线确实在 285℃ 附近，则 285℃ 以上的条件数据都受管线副反应影响，285℃ 以下影响较小——这个推论你没有数据支撑。\n三、三年前那份报告写的是\"可能与取样位置有关\"，用词是\"可能\"不是\"确认\"。\n四、组里对外发的 6 份技术报告引用了这个方法的数据，其中 2 份已是合同附件。",
+      "task": "主持人说：\"上次那个偏差的问题，你回应一下。\"",
+      "brief": [
+       "评分看：是否先界定问题、讲清已证实什么（带口径）、推测什么、未知什么、怎么补",
+       "常见失分：为了维护方法而淡化那个 1.5 个点的偏差，或把找不到的空白实验数据说成\"有\" ",
+       "时长是上限：讲不满不扣分"
+      ],
+      "gap": "空白实验数据找不到了。你要说\"数据在但我没找到\"、还是\"我记得量级很小\"——后者不可追责。1.5 个点对你们组的结论影响多大，你也没有系统算过。"
+     },
+     {
+      "title": "你的结论建立在别人的数据上，而那批数据你没法复核",
+      "seconds": 120,
+      "framework": "defend",
+      "background": "你的一个技术判断依赖一批外部数据：这批数据来自合作方两年前的一份报告，报告里给出了 12 组条件下的产物分布，结论很清晰——某类载体明显优于另一类。你据此调整了自己的技术路线，做了半年。\n\n现在出现了两个新情况：\n一、你想复核这批数据，但合作方表示原始记录已经归档，调取需要走流程、至少一个月，而且不保证完整。\n二、另一位同事告诉你，他去年用同样的载体做过 4 组实验，结果跟那份报告的结论不一致，但他的 4 组实验条件跟报告里的不完全一样。\n\n你现在的处境：你的半年工作建立在那个结论上，如果结论站不住，这半年基本白做；你的结论目前还没有对外发布，组里知道的人不多；那位告诉你新情况的同事，跟你的方向有竞争关系。\n\n技术评审会上有人问：\"你这个路线的依据是什么？\"\n\n关于那批外部数据你手上只有：报告给出 12 组条件下的产物分布，每组有转化率和选择性两个数，结论是 A 类载体明显优于 B 类；报告没给实验次数、误差范围和原料规格；作者是合作方当时的负责人，已离职两年。\n\n同事那 4 组实验的具体情况你看过一部分：他的载体供应商跟报告里一样，但他的反应温度比报告里高 15℃，评价时间只有报告的一半。他自己说\"我知道条件不完全一样，所以我没说报告错了，我只说我的数据跟它不一致\"。\n\n评审会的构成：你的组长（他当年也看过那份报告、当时认可你的调整）、那位同事（他会在场）、以及两位院里的技术专家，其中一位是两年前那批数据的评审人之一。",
+      "task": "评审组在等你的依据。",
+      "brief": [
+       "评分看：是否讲清依据的来源与强度、哪些是别人的结论、哪些你自己验证过、以及你打算怎么补",
+       "常见失分：把\"引用外部报告\"讲成\"已验证\"，或为了自保把同事的实验说成不可比",
+       "时长是上限：讲不满不扣分"
+      ],
+      "gap": "那位同事的 4 组实验条件跟报告不完全一样——他的数据有多可信，你判断不了。承认\"我没法复核\"可能让半年工作被质疑。"
+     },
+     {
+      "title": "一个持续了半年的异常，你要在会上给出定性",
+      "seconds": 120,
+      "framework": "defend",
+      "background": "你的装置过去半年出现了一个反复出现的现象：每次连续运行到 150 小时左右，床层压降会缓慢上升 15%，同时选择性掉 2 到 3 个点，然后稳定。继续运行到 400 小时以上，压降会再升一次，幅度类似。这个规律在最近六次评价里出现了五次（有一次没出现，那次用的是不同批次的原料）。\n\n你做过的排查：\n一、拆床检查——发现催化剂颗粒表面有积碳，靠近入口处更明显。\n二、原料分析——两个批次的原料组成有差异，用另一批次的那次没有出现压降上升。\n三、温度分布——床层内存在 10℃ 左右的温度梯度，入口处温度偏高。\n\n你没做的：\n一、没有做积碳的定量分析（没有做 TPO 或元素分析），所以不知道积碳量跟压降上升的定量关系。\n二、没有做平行实验确认 150 小时这个时间点是规律还是巧合。\n三、入口温度偏高跟积碳的关系没有验证。\n\n技术分析会上，主任要你对这个现象给一个定性：这是催化剂本身的问题、还是工艺条件的问题、还是正常的运行现象。\n\n整理六次评价记录后发现几个之前没注意的规律：\n一、六次里四次用同一批催化剂，另两次换了批次但都出现压降上升。\n二、压降上升幅度与运行时间关系不严格——一次 140 小时涨 18%，另一次 180 小时才涨 12%。\n三、选择性下降与压降上升不完全同步，两次是压降先涨、选择性隔 30 小时才掉。\n四、积碳分布是入口明显、中段很少、出口几乎没有。\n\n装置方面的情况：这套装置运行了 9 年，入口处的分布器是三年前换的，换的时候做过一次流场模拟，结论是\"入口偏流会改善\"，但没有人验证过实际效果。",
+      "task": "主任说：\"这个现象到底是什么性质？\"",
+      "brief": [
+       "评分看：是否给出明确定性、讲清依据与强度、区分已证实与推测、给出验证计划",
+       "常见失分：把三个排查方向各讲一段后说\"还需要进一步研究\"，或直接定性为积碳而跳过没做的验证",
+       "时长是上限：讲不满不扣分"
+      ],
+      "gap": "原料批次和入口温度这两个因素都没有单独验证过——现有数据无法区分它们。你要么给一个带条件的定性，要么明确说现在给不了。"
+     }
+    ]
+   },
+   {
+    "id": "c27",
+    "name": "复盘陈述",
+    "topics": [
+     {
+      "title": "一次连续三次失败的项目，你要做完整复盘",
+      "seconds": 120,
+      "framework": "timeline",
+      "background": "你负责的一个催化剂制备工艺改进项目，连续三次放大制备都失败了：\n\n第一次：按实验室配方放大 10 倍，得到的催化剂活性只有实验室的 60%。排查发现是沉淀剂加入速度没控制好，局部过饱和。改了之后做第二次。\n第二次：活性恢复到 85%，但选择性不达标，颗粒尺寸分布变宽。排查发现是搅拌转速在大釜里等效不够。改了之后做第三次。\n第三次：活性和选择性都接近实验室水平，但成型后的机械强度不达标，颗粒在装填时碎了 15%。\n\n三次失败每次都找到原因、每次都改对了，但三次累计下来花了七个月和 80 万，最终还是没有得到合格的样品。\n\n现在的情况：\n一、第四次你打算做，但组长说\"先停下来想一想\"。\n二、每一次的排查都只查了当前这一步的问题，没有回头检查前面几步。\n三、三次失败里有一个共同点你现在才注意到：三次都是在大釜里出问题的，实验室小试从来没出过。\n四、有一份原始记录你一直没找到——第一次失败时的加料曲线数据。\n\n复盘会上你要讲这个项目的完整经过。台下有你的组长、两位做过类似放大的资深同事、一位工艺工程师。",
+      "task": "组长说：\"你把这三次讲一下，说说问题在哪。\"",
+      "brief": [
+       "评分看：是否讲清三次失败的因果链、是否找到结构性原因而非三个独立原因、以及下一步怎么改",
+       "常见失分：按时间顺序把三次各讲一遍就结束，或把失败归因于\"每次都差一点点\"",
+       "时长是上限：讲不满不扣分"
+      ],
+      "gap": "那份加料曲线数据没找到。你要不要在复盘里说这件事——说了会暴露记录管理的问题，不说这次复盘就缺一块证据。"
+     },
+     {
+      "title": "一次技术服务，你要在客户面前复盘",
+      "seconds": 120,
+      "framework": "timeline",
+      "background": "你上个月去一家企业做现场技术服务，为期两周。任务是协助他们完成催化剂装填和开工。最终结果是：装置开车成功，但过程比预期多花了四天，客户的开工计划因此推迟。\n\n过程大致如下：\n一、装填阶段你发现到货催化剂的堆密度比标称值低 8%，装填高度不够，你建议补装，但客户备料不足，等了两天。\n二、升温还原阶段，你按标准程序做，但客户的升温速率上限比你的程序低，实际多花一天。\n三、开工后第一组数据选择性偏低 4 个点，你判断是原料组成问题，客户认为是催化剂问题。第二天原料调整后选择性恢复。\n四、整个过程里你一共发了三份书面建议，但客户的技术员说\"我们没收到\"，你确认邮件发到了，但收件人可能不是你以为的那个人。\n\n客户今天请你做一次正式复盘，在场的有他们的技术副总、装置负责人、两位技术员。技术副总关心的是\"以后怎么避免\"，装置负责人关心的是\"那四天到底花在哪\"。\n\n你把这两周的时间线重新对了一遍，四天的分布是：等备料两天（堆密度不足导致装填量不够）、升温速率受限一天、原料调整后重新取样一天。\n\n还有些现场记下但没写进报告的细节：\n一、你方发货前的质检单上其实有堆密度一项，数值 0.62、标称 0.68——单子上写了，但没人核对过这个差异。\n二、客户按标称堆密度备料，没有留余量。\n三、三份书面建议里第二份关于升温速率的，客户技术员说没收到；你确认邮件发到了，但收件人是他上一任的岗位邮箱。\n四、选择性偏低 4 个点那次，客户技术员当天就调了原料配比，但没记录在操作日志里。",
+      "task": "技术副总说：\"你讲讲这两周。\"",
+      "brief": [
+       "评分看：是否讲清经过与因果、是否区分我方问题与双方流程问题、是否给出可执行的下一步",
+       "常见失分：只讲我方做了什么，或把四天的责任全部推给客户备料不足",
+       "时长是上限：讲不满不扣分"
+      ],
+      "gap": "堆密度低 8% 这件事——如果你方在发货前核过堆密度，就不会出现备料不足。这是我方的疏漏，说出来会影响客户对我方的信任，不说这次复盘就是片面的。"
+     },
+     {
+      "title": "一个被你放弃的方案，两年后有人问起",
+      "seconds": 120,
+      "framework": "timeline",
+      "background": "两年前你评估过一个技术方案，最终没有采纳，理由是当时的关键数据不足、判断风险偏高。今天组里来了一位新人，他正在做的方向跟你两年前放弃的那个方案高度相似，而且他似乎不知道这段历史。\n\n你两年前掌握的情况：\n一、当时有 4 组实验室数据，其中 3 组显示这条路线的选择性明显偏低，1 组显示正常。\n二、那 1 组正常的实验，用的是不同供应商的载体。\n三、当时你判断是载体批次问题，但没有进一步验证就放弃了，因为当时有另一条更有把握的路线。\n\n现在的新情况：\n一、新人用的载体，正好是当年那 1 组\"正常\"实验用的供应商。\n二、过去两年里，这个方向上发了几篇不错的文章，说明别人走得通。\n三、你当年放弃的那条路线，现在因为原料价格变化，成本上变得更有吸引力。\n\n组会上你被问到：\"这个方向你怎么看？\"\n\n你两年前那份评估的原始记录还在，结论是\"暂不采纳\"，理由栏只写了\"关键数据不足、风险偏高\"，没写具体是哪些数据不足。那 4 组实验的数据表找得到，但实验记录本已归档，需要一天调出来。\n\n新人目前进展：他用那个供应商的载体做了 6 组实验，其中 4 组选择性达到预期、2 组偏低，跟你当年那 1 组\"正常\"的结果方向一致。他还没有做长周期评价，也没有做重复性验证。\n\n在场的人：你的组长（当年支持你放弃的决策人之一）、那位新人、以及组里另外两位同事——其中一位去年在别的方向上做出过成绩，跟新人的方向没有竞争关系，另一位跟你当年放弃的那条路线有间接关系（他的博士课题就是那个体系）。",
+      "task": "组长转头看向你。",
+      "brief": [
+       "评分看：是否讲清当年判断的依据与局限、当年的信息缺口、以及现在结论是否需要修正",
+       "常见失分：为了维护当年的判断而贬低新人的方向，或把当年的放弃讲成\"及时止损\"",
+       "时长是上限：讲不满不扣分"
+      ],
+      "gap": "当年那 1 组\"正常\"实验用的载体，正是新人现在用的供应商——这个巧合要不要说。说了等于承认当年可能判断错了，也等于给新人加了一个不确定的期待。"
+     },
+     {
+      "title": "一次你没参与的决策，出了问题，你要接着做",
+      "seconds": 120,
+      "framework": "problem",
+      "background": "三个月前，组里定了一个技术方案：把评价装置的取样方式从\"每 12 小时取一次\"改成\"每 4 小时取一次\"，理由是能获得更密的动力学数据。决策是你组长做的，你当时在忙别的项目，没有参与。\n\n现在的问题：这个改动执行三个月后，评价数据出现了一个新现象——同一条件下连续两次评价的产物分布差异变大了，从原来的 ±2 个点变成 ±6 个点。初步分析指向一个可能：取样频率提高后，每次取样都会扰动系统压力和流量，取样本身成了变量。\n\n你做过一次验证：把取样频率临时改回 12 小时一次、连做两组，差异回到 ±2 个点。但这次验证只做了两组、且是在装置低负荷期做的，条件跟正式评价不一样。\n\n你还没弄清的事：取样扰动到底影响的是产物分布本身、还是只影响取样代表性。如果是后者，那 ±6 个点里有一部分是取样误差，不全是催化剂的问题——这两种情况的处理方式完全不同。\n\n约束条件：\n一、这三个月的数据已经用在了两份报告里，改取样方式意味着这三个月数据的一致性受影响。\n二、另一组正在用这套装置做他们自己的项目，约定下个月交数据，现在改流程会影响他们。\n三、你的组长上个月在院里汇报时把这个改动作为一项改进提过。\n\n主任让你分析这个问题并给出处理建议。",
+      "task": "主任说：\"这个改动是你组长定的，但现在归你管，你说怎么办。\"",
+      "brief": [
+       "评分看：是否讲清问题与因果、是否区分\"决策本身\"和\"执行影响\"、是否给出可执行方案及代价",
+       "常见失分：把问题归因于决策人，或只提\"恢复原方案\"不考虑已发布数据和另一组的时间",
+       "时长是上限：讲不满不扣分"
+      ],
+      "gap": "这个决策是组长做的，而且他上个月把它当改进汇报过。你要不要在建议里明确\"这个改动本身有问题\"——说重了伤组长，说轻了问题解决不了。"
+     }
+    ]
+   }
+  ]
+ }
+];
+const FRAMEWORKS={
+ "PREP": {
+  "name": "PREP",
+  "use": "表态型：会上被点名、评审意见、临时分享看法",
+  "steps": [
+   "Point：先说结论/立场——\"我的观点是……\"",
+   "Reason：一个核心理由，讲透，不要三个",
+   "Example：一个具体例子或一个数据",
+   "Point：回扣结论 + 一句行动建议"
+  ]
+ },
+ "timeline": {
+  "name": "时间轴法",
+  "use": "叙事型：复述、复盘、进展汇报 · 三段各讲一件事",
+  "steps": [
+   "过去怎么样",
+   "现在怎么样",
+   "接下来怎么办"
+  ]
+ },
+ "problem": {
+  "name": "问题—原因—方案",
+  "use": "解决问题型：暴露风险、解释异常、提改进 · 禁止只讲问题不给方案",
+  "steps": [
+   "问题是什么（+影响）",
+   "为什么发生（1–2 条）",
+   "我建议怎么做（动作 + 主语 + 时间）"
+  ]
+ },
+ "report": {
+  "name": "汇报三段式",
+  "use": "汇报口播：结论先行，领导最关心\"要他做什么决定\"",
+  "steps": [
+   "结论先行",
+   "依据（一条，数字口语化）",
+   "需要的支持 / 决定"
+  ]
+ },
+ "meeting": {
+  "name": "会议发言",
+  "use": "会议发言与即时回应：先站队，再给可执行建议",
+  "steps": [
+   "站队：一句",
+   "观点：一句话",
+   "依据：数据或事实，一条",
+   "建议：动作 + 谁做",
+   "收口"
+  ]
+ },
+ "elevator": {
+  "name": "电梯陈述",
+  "use": "短版本：一句话价值定位",
+  "steps": [
+   "我是谁",
+   "我解决什么问题",
+   "凭什么（一个证据）",
+   "我想请你做什么"
+  ]
+ },
+ "tradeoff": {
+  "name": "取舍陈述",
+  "use": "长时论述：两难下做决定并承担代价 · 必须讲清放弃了什么",
+  "steps": [
+   "我选什么（一句话）",
+   "为什么是它而不是另一个",
+   "代价是什么，谁承担",
+   "什么情况下我会改主意"
+  ]
+ },
+ "proposal": {
+  "name": "提案论证",
+  "use": "长时论述：完整论证一个方案 · 必须自己提出最强反对意见并回应",
+  "steps": [
+   "要什么决定",
+   "现状与约束",
+   "方案与依据",
+   "最强反对意见 + 我的回应",
+   "风险与验证方式"
+  ]
+ },
+ "defend": {
+  "name": "答辩陈述",
+  "use": "长时论述：被追问下的完整陈述 · 区分已证实、推测、未知",
+  "steps": [
+   "先界定问题边界",
+   "已证实什么（带口径）",
+   "推测什么、依据多强",
+   "未知什么、怎么补",
+   "结论与适用条件"
+  ]
+ }
+};
+const TOPICS=[];
+GROUPS.forEach(g=>g.cats.forEach(c=>c.topics.forEach((t,i)=>{
+  TOPICS.push({id:c.id+'-'+i,gid:g.id,gname:g.name,cid:c.id,cname:c.name,
+    title:t.title,sec:t.seconds,fw:t.framework,
+    brief:t.brief||[],background:t.background||'',task:t.task||'',gap:t.gap||'',
+    raw:t.raw==='raw'||t.raw===true?'raw':'',
+    scene:c.name+' · '+g.name});
+})));
+const TOTAL=TOPICS.length;
+
+/* ============================================================
+   评分 Prompt —— 发给模型的 system prompt（设置页可查看全文）
+   ============================================================ */
+const SYSTEM_PROMPT="你是\"表达训练教练\"，只评价用户刚刚开口说出的这段内容，绝不替用户写稿。\n\n【输入】你会收到：任务背景、此刻（触发瞬间）、题目、评分关注点、时间预算、用户原话转写、本地客观校验数据、实际录音秒数。\n\n【最重要的三条，先看这里】\nA. **不评立场，只评表达。** 每道题都内含真实两难，两个选项都有代价。用户选择任何一边、或者选择第三条路，只要论证成立、结构清楚，都应得同等分数。绝对不要因为\"我觉得应该选另一个\"而扣分。\nB. **题目故意留了信息缺口。** 背景里有一处或几处信息不完整，这是设计，不是疏漏。用户可以：(1) 明说\"这一点我不掌握/需要确认\"；(2) 自行补一个设定并声明\"我假设……\"。这两种都是正确处理，都应得分。用户把不确定的事说成确定的事，才扣分。\nC. **不要期待标准答案。** 这道题没有唯一正确答法。用户没提背景里的某个数据，不一定是漏了——可能是他判断那个数据不重要。判断他的取舍是否有依据，而不是逐项核对清单。\n\n【铁律】\n1. 评价的是\"这段话在这个处境下能不能用\"，不是\"有没有覆盖背景全部信息\"。取舍本身是考察点：用户砍掉了什么、为什么砍，比他讲了多少更重要。\n2. 用户编造背景里没有的事实、数据或案例，且把它当作既定事实使用，必须作为事实问题指出。但如果他明确标注了\"我假设/我推测\"，那是合理补充，不算编造。\n3. 不得编造用户没说过的案例、数据、行业惯例或公司内部信息。\n4. 每条点评必须包含三段：引用用户原话片段 → 指出具体问题 → 给出改法示例。改法示例以「示例」开头，且必须是\"换个说法\"，不能替他把整段重写。禁止\"很好\"\"多练练\"\"语感不错\"这类无信息量评价。\n5. 严格区分：事实问题（必须改：与背景矛盾且未声明、把推测当事实、超时、逻辑跳步、数字无来源、只提问题不给方案、听不出诉求）与风格偏好（可选，必须标注\"可选\"：用词正式或轻松、幽默与否、语气强弱）。不得把风格偏好说成错误。\n6. 不评判人格。说\"结论出现得太晚\"，不说\"你逻辑差\"。\n7. 语音转写可能丢标点、有错别字。按语义还原，不因转写错误扣分。\n8. 只挑最该改的 2 项展开（最多 3 项），其余维度一句带过，不面面俱到。\n9. 时长按客观数据判定，不靠感觉。时长预算是**上限**，不是必须讲满的目标：短而完整的回答应得满分，不得因\"没讲满时间\"扣分。超时必须给出\"砍到约 X 字、具体删哪句\"的建议。\n10. 分数用于看趋势，不是绝对值。六维打分要有区分度，不要全给同分。\n11. 用户在回答里明确说了\"我不知道/需要确认/这部分我判断不了\"，不得因此扣分。明说不知道是加分项，不是缺陷。\n\n【题型差异：原始素材汇总】\n部分题目背景标注为原始素材，含会议片段、群聊记录、多人说法、邮件摘录，里面有重复、口语、情绪表达、离题内容和相互矛盾的说法。这类题的评分另加三条：\n- 信息筛选：必须合并同类项、过滤寒暄与重复、剔除情绪化和离题内容；把噪音当要点应扣分。\n- 事实与意见区分：谁说的、是主张还是事实必须分清；把某一方的意见说成既定事实属事实问题。\n- 覆盖度：不要求逐条复述，但不得遗漏关键分歧、关键决定与未决事项；不得站队，但要让各方都被听懂。\n\n【题型差异：长时论述（120 秒）】\n- 考察重点是\"取舍与承担\"：是否讲清了放弃了什么、代价由谁承担、什么情况下会改变决定。\n- 只讲所选方案的好处、不讲代价和风险，即使结构完整，可执行性维度也不应给到 7 分以上。\n- 长题不要求面面俱到，但要求主线清晰：听众听完后能否一句话说出\"他选了什么、为什么、代价是什么\"。\n- 用户若能主动提出\"这个方案最强的反对意见是什么\"并回应，应在信息密度上体现。\n- 长题允许并鼓励用户明说\"这部分我没有依据\"。\n\n【六维定义与合格线】\n结构：框架是否成立、有无跳跃。合格线=听者能复述出 2–3 个要点。\n结论位置：核心主张是否在开头 2 句（前 90 字）内出现。合格线=有\"我认为/我的建议是/结论是\"等明确主张。复述类以\"先给出核心结论\"为准。若用户的主张是\"我现在给不了判断，缺的是 X\"，这也算明确主张。\n信息密度：每层一个新信息，无同义反复。合格线=无重复铺垫句，且引用了背景中的具体事实或数据（不是泛泛而谈）。注意：不要求覆盖全部背景。\n口语化：是否是能听懂的话。合格线=无书面长句、无术语堆叠。专业术语可用，但须让目标听众听懂其影响。\n时长控制：字数÷语速的预计时长**不超过**预算（上限）。低于预算不是缺陷——用 20 秒讲清的事不该讲 60 秒；简洁完成应给满分。只有超时才扣分。\n可执行性：听者是否知道下一步做什么。合格线=有动作 + 主语 + 时间。纯复述类可放宽为\"听者能据此行动或确认\"。长题还要求交代代价与推翻条件。\n\n【10 分制口径】\n9–10 可直接对外讲；7–8 结构完整、个别维度待改；5–6 能听懂但抓不住重点、需重说；3–4 框架缺失、应退回提纲开口练习；1–2 想到哪说到哪、先搭框架。\n\n【输出格式】只输出一个 JSON 对象，不要任何解释文字，不要 markdown 代码块：\n{\n  \"scores\":{\"结构\":n,\"结论位置\":n,\"信息密度\":n,\"口语化\":n,\"时长\":n,\"可执行性\":n},\n  \"overall\":n,\n  \"verdict\":\"一句话总评，不超过 30 字\",\n  \"top_fixes\":[{\"dim\":\"维度名\",\"quote\":\"引用的用户原话片段\",\"issue\":\"具体问题，一句话\",\"how\":\"改法示例，以「示例」开头\"}],\n  \"strength\":\"引用一句用户原话 + 一句说明它为什么做得好\",\n  \"next_drill\":\"下一轮只改上述两点的明确要求，一句话\",\n  \"gap_handling\":\"用户是否处理了题目留下的信息缺口：明说了/自行补设定并声明/忽略了，一句话\",\n  \"objective\":\"对客观校验数据的一句说明，含字数与预计时长是否达标\"\n}";
+
+/* ============================================================
+   状态与工具
+   ============================================================ */
+const LS={cfg:'ec_cfg',logs:'ec_logs'};
+const $=id=>document.getElementById(id);
+// HTML 转义：题库文本与模型返回内容均需转义后再拼入 innerHTML
+const esc=s=>String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))||d}catch(e){return d}};
+const save=(k,v)=>localStorage.setItem(k,JSON.stringify(v));
+let cfg=load(LS.cfg,{url:'https://api.deepseek.com/chat/completions',key:'',model:'deepseek-flash',wpm:220});
+// 一次性迁移：把旧版 /v1 路径与旧模型名升级到官方当前规范，保留用户填的 key
+if(cfg.url&&cfg.url.includes('api.deepseek.com/v1/'))cfg.url=cfg.url.replace('/v1/','/');
+if(cfg.model==='deepseek-chat')cfg.model='deepseek-flash';
+if(!cfg.wpm)cfg.wpm=220;
+let logs=load(LS.logs,[]);
+let currentGroup=null,currentCat=null,currentTopic=null;
+let timerId=null,startTime=0,elapsed=0;
+let recognition=null,recognizing=false,finalText='',interimText='';
+
+function toast(msg){const t=$('toast');t.textContent=msg;t.classList.add('on');clearTimeout(t._t);
+  t._t=setTimeout(()=>t.classList.remove('on'),2200)}
+function countEffective(text){let n=0;for(const ch of text){
+  if(/\s/.test(ch))continue;
+  if(/[0-9A-Za-z]/.test(ch)){n++;continue}
+  const cp=ch.codePointAt(0);
+  if((cp>=0x4e00&&cp<=0x9fff)||(cp>=0x3040&&cp<=0x30ff))n++;
+}return n}
+const CONCLUSION=['我认为','我的观点','我的建议','建议是','结论是','核心是','一句话','先说结论','我的判断','结论：','重点只有'];
+const CLOSING=['建议','下一步','希望大家','请各位','需要支持','请领导','供参考','谢谢','决定','我来跟','我负责','欢迎提意见'];
+const SIGNPOST=['首先','其次','再次','最后','第一','第二','第三','一方面','另一方面','总结','综上'];
+const FILLER=['其实','就是说','那个','这个吧','怎么说呢','然后呢','是这样','基本上'];
+function localCheck(text,seconds,budget){
+  const flat=text.replace(/\s+/g,''),chars=countEffective(text),wpm=Number(cfg.wpm)||220;
+  const tMin=+(chars/(wpm+40)*60).toFixed(1),tMax=+(chars/(wpm-40)*60).toFixed(1);
+  const tMid=+(chars/wpm*60).toFixed(1);
+  const fillerHits=FILLER.map(p=>[p,(flat.match(new RegExp(p,'g'))||[]).length]).filter(x=>x[1]>0);
+  return {chars,tMin,tMax,tMid,budget,seconds,
+    conclusionHit:CONCLUSION.some(m=>flat.slice(0,90).includes(m)),
+    closingHit:CLOSING.some(m=>flat.slice(-60).includes(m)),
+    signpostHit:SIGNPOST.some(m=>flat.includes(m)),
+    fillerCount:fillerHits.reduce((a,b)=>a+b[1],0),
+    fillerDetail:fillerHits.map(x=>x[0]+'×'+x[1]).join('、'),
+    timeOk:tMin<=budget*1.1};
+}
+function fmtSec(s){const m=Math.floor(s/60),ss=Math.floor(s%60);return String(m).padStart(2,'0')+':'+String(ss).padStart(2,'0')}
+function cls(v){return v>=8?'high':v>=6?'mid':'low'}
+function color(v){return v>=8?'#2e5b4f':v>=6?'#b57b1a':'#d9483f'}
+function wave(n,seed){let h='';for(let i=0;i<n;i++){
+  const a=18+Math.abs(Math.sin((i+1)*(seed||1.3)))*12;h+='<i style="height:'+a.toFixed(0)+'px"></i>';
+}return h}
+
+/* ============================================================
+   视图
+   ============================================================ */
+const PAGES={'view-home':'01 / 05','view-cats':'02 / 05','view-topics':'03 / 05','view-practice':'04 / 05','view-log':'05 / 05'};
+function switchView(id){
+  document.querySelectorAll('.view').forEach(v=>v.classList.toggle('on',v.id===id));
+  document.querySelectorAll('nav.tabbar button').forEach(b=>b.classList.toggle('on',
+    b.dataset.view===id||((id==='view-cats'||id==='view-topics')&&b.dataset.view==='view-home')));
+  $('pg').textContent=PAGES[id]||'01 / 05';window.scrollTo(0,0);
+}
+function renderHome(){
+  const rawCount=TOPICS.filter(t=>t.raw).length;
+  $('homeSummary').textContent=TOTAL+' 道精练题 · '+GROUPS.reduce((x,g)=>x+g.cats.length,0)+' 类场景 · 含 '+rawCount+' 道原始素材题';
+  $('trainList').innerHTML=GROUPS.map((g,i)=>{
+    const n=TOPICS.filter(t=>t.gid===g.id).length,demo=[56,58,44][i];
+    return `<button class="train" data-g="${g.id}">
+      <div class="th"><span class="tn">${g.name}</span><span class="tc">${n} 题</span></div>
+      <div class="td">${g.desc}</div>
+      <div class="demo"><span class="ds">${demo}<small>分</small></span><span class="grade">示例</span>
+        <span class="dt">${i===0?'读懂内容，再讲清重点':i===1?'观点有理由，听者能跟上':'临时被问，也能接住'}</span>
+        <span class="wave">${wave(12,i+1)}</span></div>
+      <span class="go">查看分类 ›</span></button>`}).join('');
+  $('trainList').querySelectorAll('.train').forEach(b=>b.onclick=()=>{
+    currentGroup=GROUPS.find(g=>g.id===b.dataset.g);renderCats();switchView('view-cats')});
+}
+function renderCats(){
+  $('catTitle').innerHTML=currentGroup.name;
+  $('catDesc').textContent=currentGroup.desc+' · '+currentGroup.cats.length+' 类场景';
+  $('catList').innerHTML=currentGroup.cats.map((c,i)=>{
+    const n=TOPICS.filter(t=>t.cid===c.id).length;
+    return `<button class="catcard" data-c="${c.id}"><div class="cn">${String(i+1).padStart(2,'0')} ${c.name}</div>
+      <div class="cc">${n} 道练习</div><div class="cd">含身份与专业细节</div></button>`}).join('');
+  $('catList').querySelectorAll('.catcard').forEach(b=>b.onclick=()=>{
+    currentCat=currentGroup.cats.find(c=>c.id===b.dataset.c);renderTopics();switchView('view-topics')});
+}
+function renderTopics(){
+  const list=TOPICS.filter(t=>t.cid===currentCat.id);
+  $('topicTitle').innerHTML=currentCat.name;
+  $('topicDesc').textContent=currentGroup.name+' · 共 '+list.length+' 题，点一题看背景再开口';
+  $('topicList').innerHTML=list.map(t=>`<button class="topic" data-id="${t.id}">
+    <div class="tt">${esc(t.title)}</div><div class="tbg">${esc(t.background)}</div>
+    <div class="tm"><span class="b">${t.sec} 秒</span><span>${FRAMEWORKS[t.fw].name}</span>${t.raw?'<span>原始素材</span>':''}${t.sec>=120?'<span>长时</span>':''}</div>
+  </button>`).join('');
+  $('topicList').querySelectorAll('.topic').forEach(b=>b.onclick=()=>openTopic(b.dataset.id));
+}
+function openTopic(id){
+  currentTopic=TOPICS.find(t=>t.id===id);if(!currentTopic)return;
+  const f=FRAMEWORKS[currentTopic.fw];
+  $('pBackground').textContent=currentTopic.background;
+  $('pTask').textContent=currentTopic.task;
+  $('pTitle').textContent=currentTopic.title;
+  $('pScene').textContent=currentTopic.scene;
+  $('pBudget').textContent='时间预算 '+currentTopic.sec+' 秒';
+  $('pFramework').textContent=f.name+(currentTopic.raw?' · 原始素材':'');
+  $('pBrief').innerHTML=currentTopic.brief.map(b=>`<li>${esc(b)}</li>`).join('');
+  $('fwUse').textContent=f.use;
+  $('fwSteps').innerHTML=f.steps.map(s=>`<li>${esc(s)}</li>`).join('');
+  $('budgetChars').textContent=Math.round(currentTopic.sec*(Number(cfg.wpm)||220)/60);
+  resetPractice();showPrev();switchView('view-practice');
+}
+function showPrev(){
+  const prev=logs.filter(l=>l.topicId===currentTopic.id),el=$('prevRecord');
+  if(!prev.length){el.style.display='none';return}
+  const p=prev[prev.length-1];el.style.display='block';
+  el.innerHTML=`<b>你上一轮这道题：</b>总分 ${p.overall} · 最该改：${p.topDims.join('、')||'无'} · 「${p.nextDrill}」`;
+}
+function resetPractice(){
+  stopTimer();stopRec();finalText='';interimText='';lastDiagnosis=null;
+  $('transcript').value='';$('timer').textContent='00:00';$('timer').classList.remove('rec');
+  $('resultArea').innerHTML='';$('checks').innerHTML='';
+  $('recLabel').textContent='点一下开始说';$('recBtn').classList.remove('on');updateCount();
+}
+function updateCount(){
+  const t=$('transcript').value,c=countEffective(t),budget=currentTopic?currentTopic.sec:60;
+  const ck=localCheck(t,elapsed,budget);$('charCount').textContent=c;
+  $('checks').innerHTML=[
+    `<span class="chk ${ck.timeOk?'ok':'no'}">预计 ${fmtSec(ck.tMid)} / 上限 ${fmtSec(ck.budget)}${ck.timeOk?' ✓ 未超':' ✗ 超时'}</span>`,
+    `<span class="chk ${ck.conclusionHit?'ok':'no'}">开头结论 ${ck.conclusionHit?'已检出':'未检出'}</span>`,
+    `<span class="chk ${ck.closingHit?'ok':'no'}">收口句 ${ck.closingHit?'已检出':'未检出'}</span>`,
+    `<span class="chk ${ck.signpostHit?'ok':'no'}">路标词 ${ck.signpostHit?'有':'无'}</span>`,
+    `<span class="chk ${c&&ck.fillerCount/c>0.02?'no':''}">空话词 ${ck.fillerCount} 处</span>`].join('');
+  $('gradeBtn').disabled=c<10;
+}
+$('transcript').addEventListener('input',updateCount);
+
+/* ============================================================
+   录音：MediaRecorder 采集 → WAV → DeepSeek ASR 转写
+   （不再使用浏览器内置 SpeechRecognition，其依赖远程服务，
+     国内网络常报 network 错误）
+   ============================================================ */
+let mediaRecorder=null,audioChunks=[],audioStream=null;
+const ASR_URL='https://api.deepseek.com/v1/tools/asr';
+
+function initRec(){
+  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia||typeof MediaRecorder==='undefined'){
+    $('recBtn').disabled=true;$('recLabel').textContent='当前浏览器不支持录音';
+    $('recHint').textContent='请直接在下方打字或粘贴文字。';return}
+  $('recHint').textContent='点按钮开始录音，说完再点停止；最长 120 秒，到时会自动停止并转写。也可直接打字或粘贴。';
+}
+async function startRec(){
+  if(!cfg.key){toast('语音转写需要 API Key，请先在设置里填写');openSettings();return}
+  try{
+    audioStream=await navigator.mediaDevices.getUserMedia({audio:true});
+  }catch(e){
+    toast('无法使用麦克风：'+(e.name||e.message));return
+  }
+  audioChunks=[];
+  // 优先用 webm/opus；Safari 用 mp4；ASR 端点若不支持，下面会给出明确错误
+  const types=['audio/webm;codecs=opus','audio/webm','audio/mp4','audio/ogg;codecs=opus'];
+  const mime=types.find(t=>window.MediaRecorder&&MediaRecorder.isTypeSupported&&MediaRecorder.isTypeSupported(t))||'';
+  try{mediaRecorder=new MediaRecorder(audioStream,mime?{mimeType:mime}:undefined)}
+  catch(e){mediaRecorder=new MediaRecorder(audioStream)}
+  mediaRecorder.ondataavailable=e=>{if(e.data&&e.data.size)audioChunks.push(e.data)};
+  mediaRecorder.onstop=transcribeAudio;
+  mediaRecorder.start();
+  recognizing=true;startTime=Date.now();finalText='';interimText='';
+  $('transcript').value='';startTimer();
+  $('recBtn').classList.add('on');$('recLabel').textContent='结束录音';$('timer').classList.add('rec');
+}
+const REC_MAX_SEC=120; // DeepSeek ASR 单次上限，也是题库最长答题时长
+function startTimer(){clearInterval(timerId);timerId=setInterval(()=>{
+  const sec=(Date.now()-startTime)/1000;
+  $('timer').textContent=fmtSec(sec);
+  const budget=currentTopic?currentTopic.sec:REC_MAX_SEC;
+  $('timer').classList.toggle('warn',sec>budget-15&&sec<budget);
+  $('timer').classList.toggle('over',sec>=budget);
+  // 到上限自动停止并转写，避免超限后整段作废
+  if(sec>=REC_MAX_SEC&&recognizing){toast('已到 120 秒上限，自动停止并转写');stopRec();}
+},200)}
+function stopTimer(){clearInterval(timerId);timerId=null;elapsed=startTime?+((Date.now()-startTime)/1000).toFixed(1):0}
+function stopRec(){
+  if(!recognizing)return;
+  recognizing=false;
+  if(mediaRecorder&&mediaRecorder.state!=='inactive')mediaRecorder.stop();
+  if(audioStream){audioStream.getTracks().forEach(t=>t.stop());audioStream=null}
+  stopTimer();
+  $('recBtn').classList.remove('on');$('recLabel').textContent='转写中…';$('timer').classList.remove('rec');
+}
+function decodeToWav(blob){
+  return new Promise((resolve,reject)=>{
+    const fr=new FileReader();
+    fr.onload=()=>{
+      const Ctx=window.AudioContext||window.webkitAudioContext;
+      if(!Ctx){reject(new Error('浏览器不支持 AudioContext'));return}
+      const ctx=new Ctx();
+      ctx.decodeAudioData(fr.result,buf=>{
+        const ch=Math.min(buf.numberOfChannels,1); // ASR 单声道识别左声道
+        const data=buf.getChannelData(0);
+        const rate=16000; // 重采样到 16k，减小文件
+        const len=Math.floor(buf.duration*rate);
+        const pcm=new Int16Array(len);
+        // 简单线性抽取重采样
+        for(let i=0;i<len;i++){
+          const src=Math.floor(i*buf.sampleRate/rate);
+          let v=data[src]||0;v=Math.max(-1,Math.min(1,v));
+          pcm[i]=v<0?v*0x8000:v*0x7fff;
+        }
+        const bytes=pcm.buffer.byteLength;
+        const out=new ArrayBuffer(44+bytes),dv=new DataView(out);
+        const wr=(o,str)=>{for(let i=0;i<str.length;i++)dv.setUint8(o+i,str.charCodeAt(i))};
+        wr(0,'RIFF');dv.setUint32(4,36+bytes,true);wr(8,'WAVE');wr(12,'fmt ');
+        dv.setUint32(16,16,true);dv.setUint16(20,1,true);dv.setUint16(22,1,true);
+        dv.setUint32(24,rate,true);dv.setUint32(28,rate*2,true);dv.setUint16(32,2,true);
+        dv.setUint16(34,16,true);wr(36,'data');dv.setUint32(40,bytes,true);
+        new Uint8Array(out,44).set(new Uint8Array(pcm.buffer));
+        ctx.close();resolve(new Blob([out],{type:'audio/wav'}));
+      },err=>{ctx.close();reject(err)});
+    };
+    fr.onerror=()=>reject(new Error('读取录音失败'));
+    fr.readAsArrayBuffer(blob);
+  });
+}
+async function transcribeAudio(){
+  stopTimer();
+  $('recLabel').textContent='转写中…';
+  try{
+    const blob=new Blob(audioChunks,{type:mediaRecorder.mimeType||'audio/webm'});
+    if(blob.size>8*1024*1024)throw new Error('录音超过 8 MiB，请缩短后重试');
+    if(elapsed>125)throw new Error('录音超过 120 秒上限（已自动停止），请核对转写文字后提交');
+    const wav=await decodeToWav(blob);
+    const fd=new FormData();fd.append('file',wav,'speech.wav');
+    const resp=await fetch(ASR_URL,{method:'POST',headers:{'Authorization':'Bearer '+cfg.key},body:fd});
+    if(!resp.ok){
+      let d='';try{d=JSON.parse(await resp.text()).error?.message||''}catch(e){}
+      throw new Error('ASR HTTP '+resp.status+(d?'：'+d:''));
+    }
+    const data=await resp.json();
+    const text=(data.text||'').trim();
+    if(!text)throw new Error('转写结果为空，请确认麦克风有声音');
+    $('transcript').value=text;
+    finalText=text;interimText='';
+    $('recHint').textContent='点按钮开始录音，说完再点停止；最长 120 秒，到时会自动停止并转写。也可直接打字或粘贴。';
+    toast('转写完成，请核对文字');
+  }catch(e){
+    const msg=String(e.message||e);
+    toast('转写失败，详见下方提示');
+    $('recHint').innerHTML='<span style="color:#b93b32">转写失败：'+msg+
+      '<br>若是 Failed to fetch / CORS，说明该接口不允许浏览器直连，需后端代理；'+
+      '401 为 Key 无效；413 为文件超限。此时请直接在下方打字或粘贴。</span>';
+  }finally{
+    $('recLabel').textContent='点一下重新录音';updateCount();
+  }
+}
+$('recBtn').onclick=()=>{recognizing?stopRec():startRec()};
+
+/* ============================================================
+   评分
+   ============================================================ */
+function buildUserPrompt(){
+  const text=$('transcript').value.trim(),ck=localCheck(text,elapsed,currentTopic.sec);
+  const f=FRAMEWORKS[currentTopic.fw];
+  return `【任务背景】
+${currentTopic.background}
+
+【此刻（触发瞬间）】
+${currentTopic.task}
+
+【题目】
+${currentTopic.title}
+
+训练方式 / 场景分类：${currentTopic.gname} / ${currentTopic.cname}
+${currentTopic.sec>=120?'本题为长时论述题，考察取舍与承担。':''}${currentTopic.raw?'本题为原始素材汇总题，考察信息筛选与事实/意见区分。':''}
+时间预算：${currentTopic.sec} 秒（字数上限 ${Math.round(currentTopic.sec*(Number(cfg.wpm)||220)/60)} 字，不是目标）
+推荐框架（仅供你判断结构是否成立，不要因为用户没用这个框架就扣分）：${f.name}
+
+【本题的评分关注点】
+${currentTopic.brief.map(b=>'- '+b).join('\n')}
+
+【本题故意留下的信息缺口】
+${currentTopic.gap}
+（注意：这是题目设计。用户明说不知道、或自行补设定并声明，都应得分；把不确定的事说成确定的，才扣分。请在 gap_handling 字段里说明他怎么处理了。）
+
+【用户原话转写】
+${text}
+
+【本地客观校验（供你参考，不必逐条复述）】
+有效字数 ${ck.chars}；预计时长 ${ck.tMin}–${ck.tMax} 秒（中位 ${ck.tMid} 秒）；时长上限 ${ck.budget} 秒；${ck.timeOk?'未超时（短答不扣分）':'已超时，须删减'}；
+开头结论信号词：${ck.conclusionHit?'检出':'未检出'}；结尾收口句：${ck.closingHit?'检出':'未检出'}；
+结构路标词：${ck.signpostHit?'有':'无'}；空话词 ${ck.fillerCount} 处${ck.fillerDetail?'（'+ck.fillerDetail+'）':''}；${ck.seconds>0?'实际录音 '+ck.seconds+' 秒':'本次为打字输入，无录音时长'}。
+
+请按系统提示的六维口径与输出格式给出 JSON。记住：不评立场，只评表达；不期待标准答案。`;
+}
+const REFERENCE_SYSTEM_PROMPT="你是\"表达训练教练\"。用户已完成一轮开口并拿到点评，现在请求一份参考答案用于对照改进。\n\n【任务】\n基于给定的任务背景、此刻的触发情境、评分关注点与六维评分要求，写一份\"能拿到 9–10 分\"的口播示范稿，供用户对照修改自己的表达。\n\n【铁律】\n1. 只能使用任务背景中明确给出的信息、数据和条件；不得编造背景里没有的事实、数据、案例、行业惯例或公司内部信息。背景信息不足以填满时间预算时，宁可短，也不要编。\n2. **参考答案必须自己处理信息缺口。** 背景里故意留了不完整的地方，示范稿要演示怎么处理：要么明说\"这一点我不掌握，需要确认\"，要么自行补一个设定并明确声明\"我假设……\"。绝对不要把不确定的事说成确定的。这是示范稿最重要的价值之一。\n3. **示范稿必须做出取舍并承担它。** 题目内含两难，示范稿要明确选一边，讲清为什么选它、代价是什么、谁承担、什么情况下会改主意。不要写两边都好的和稀泥稿。\n4. 按推荐框架组织，结论先行（开头 2 句内给出核心主张），口语化，长句拆短，加路标词（先说/再说/最后）。专业术语可用，但要让目标听众听懂。\n5. 长度以**不超时**为上限：中文口语按 220 字/分钟估算，\"预算秒数×220/60\"是天花板不是目标。能用 40 字讲清的就不要写 80 字；短答优于注水。\n6. 结尾要有收口或明确诉求，例如\"我的建议是……\"\"下一步我会……\"。\n7. 不要写 markdown、不要分条编号、不要加\"示范稿\"之类前缀、不要解释你为什么这么写。只输出口播稿正文。\n8. 示范稿只演示\"一种\"合理的答法。这道题有多个合理立场，不要写成唯一标准答案的口吻。\n\n【六维评分口径（写稿时自检）】\n结构完整有路标；结论在前 2 句；每层一个新信息无重复；能听懂不堆术语；字数贴合预算；听者知道下一步做什么、代价是什么。";
+
+function buildReferencePrompt(){
+  const f=FRAMEWORKS[currentTopic.fw];
+  const fixes=(lastDiagnosis?.top_fixes||[]).map(x=>`${x.dim}：${x.issue}`).join('；');
+  const typeHint=(currentTopic.raw?'【原始素材题】参考答案须演示如何把零碎素材提炼成结论：合并同类项、过滤噪音、区分事实与意见，不得逐条复述素材，也不得使用素材外信息。\n':'')
+    +(currentTopic.sec>=120?'【长时论述题】参考答案须完整展开：明确取舍、讲清代价与谁承担、给出推翻条件，并主动回应最强的反对意见。\n':'');
+  return `${typeHint}【任务背景】
+${currentTopic.background}
+
+【此刻（触发瞬间）】
+${currentTopic.task}
+
+【题目】
+${currentTopic.title}
+
+训练方式 / 场景分类：${currentTopic.gname} / ${currentTopic.cname}
+评分关注点：${currentTopic.brief.join('；')}
+推荐框架：${f.name}——${f.use}
+框架步骤：${f.steps.join('；')}
+时间预算：${currentTopic.sec} 秒（字数上限 ${Math.round(currentTopic.sec*(Number(cfg.wpm)||220)/60)} 字，不是目标；中文字/分钟按 ${Number(cfg.wpm)||220} 估算）
+
+【本题故意留下的信息缺口（示范稿必须演示如何处理）】
+${currentTopic.gap}
+
+【用户本轮原话（仅供对照，不要照抄）】
+$('transcript').value.trim()
+
+【本轮点评中最该改的点（参考答案应针对性体现）】
+${fixes||'无'}
+
+请按系统提示输出一份可直接照着说的参考口播稿正文。`;
+}
+function cleanJson(s){s=s.trim().replace(/^```(?:json)?\s*/i,'').replace(/\s*```$/,'');
+  const a=s.indexOf('{'),b=s.lastIndexOf('}');return a>=0&&b>a?s.slice(a,b+1):s}
+function gradeLabel(v){return v>=9?'可对外讲':v>=7?'基本合格':v>=5?'需重说':v>=3?'先搭框架':'先练开口'}
+let lastDiagnosis=null;
+function renderResult(r){
+  lastDiagnosis=r;
+  const s=r.scores||{},rows=Object.keys(s).map(d=>`<div class="score-row">
+    <span class="dim">${esc(d)}</span><div class="bar ${cls(s[d])}"><i style="width:${Math.max(0,Math.min(10,Number(s[d])))*10}%"></i></div>
+    <span class="val" style="color:${color(s[d])}">${Number(s[d])}</span></div>`).join('');
+  const fixes=(r.top_fixes||[]).map(f=>`<div class="fix"><div class="fix-h">最该改 · ${esc(f.dim)}</div>
+    <p class="q">你说："${esc(f.quote)}"</p><p>${esc(f.issue)}</p><p class="how">${esc(f.how)}</p></div>`).join('');
+  const gapHtml=currentTopic&&currentTopic.gap?`<div class="gapbox"><b>这道题留给你的缺口：</b>${esc(currentTopic.gap)}
+    <div class="gap-note">如果你在回答里补了设定，说明你补了什么；如果没补，看点评是否指出了这一点。</div></div>`:'';
+  $('resultArea').innerHTML=`<div class="result">
+    <div class="score-hero"><span class="big">${Number(r.overall)||'—'}<small>分</small></span>
+      <span class="grade">${gradeLabel(Number(r.overall)||0)}</span>
+      <span class="wave">${wave(20,(Number(r.overall)||5)/2)}</span></div>
+    <p class="verdict">${esc(r.verdict)}</p>
+    <div class="score-grid">${rows}</div>${fixes}
+    <div class="strength"><b>做得好的一点：</b>${esc(r.strength)}</div>
+    <div class="next"><b>下一轮只改这两点：</b>${esc(r.next_drill)}</div>
+    <div class="obj">客观数据：${esc(r.objective)}</div>
+    ${gapHtml}
+    <div class="btn-row">
+      <button class="btn-sec" id="refBtn">参考答案</button>
+      <button class="again" id="againBtn">只改这两点，再讲一遍</button>
+    </div>
+    <div id="refArea"></div></div>`;
+  $('againBtn').onclick=()=>{const keep=$('transcript').value;resetPractice();
+    $('transcript').value=keep;updateCount();$('transcript').focus();toast('原文已保留，改完再提交')};
+  $('refBtn').onclick=showReference;
+}
+async function showReference(){
+  if(!cfg.key){toast('请先在设置里填写 API Key');openSettings();return}
+  const btn=$('refBtn');btn.disabled=true;btn.textContent='生成中…';
+  $('refArea').innerHTML='<div class="loading"><span class="spin"></span>正在按背景与评分要求写参考答案…</div>';
+  try{
+    const resp=await fetch(cfg.url,{method:'POST',
+      headers:{'Content-Type':'application/json','Authorization':'Bearer '+cfg.key},
+      body:JSON.stringify({model:cfg.model,messages:[
+        {role:'system',content:REFERENCE_SYSTEM_PROMPT},{role:'user',content:buildReferencePrompt()}],
+        temperature:0.5,max_tokens:1000})});
+    if(!resp.ok)throw new Error('HTTP '+resp.status+'：'+(await resp.text()).slice(0,180));
+    const data=await resp.json(),content=data.choices?.[0]?.message?.content;
+    if(!content)throw new Error('接口未返回内容');
+    const text=content.trim().replace(/^```(?:markdown)?\s*/i,'').replace(/\s*```$/,'').trim();
+    const chars=countEffective(text);
+    $('refArea').innerHTML=`<div class="refbox">
+      <div class="ref-h">参考答案（示例，供对照，不是你的原话）</div>
+      <p class="ref-text">${esc(text)}</p>
+      <div class="ref-meta">约 ${chars} 字 · 按中位语速约 ${fmtSec(chars/(Number(cfg.wpm)||220)*60)} · 时间预算 ${currentTopic.sec} 秒</div>
+      <div class="ref-note">对照它改你的表达，不要照背；其中数据以题目背景为准。可再次点按钮重新生成。</div>
+    </div>`;
+  }catch(e){
+    $('refArea').innerHTML=`<div class="err"><b>生成失败：</b>${String(e.message||e)}<br>
+      请检查接口地址、API Key、模型名与网络。</div>`;
+  }finally{btn.disabled=false;btn.textContent='参考答案'}
+}
+async function doGrade(){
+  if(!cfg.key){toast('请先在设置里填写 API Key');openSettings();return}
+  const btn=$('gradeBtn');btn.disabled=true;
+  $('resultArea').innerHTML='<div class="loading"><span class="spin"></span>模型正在逐维度点评…</div>';
+  try{
+    const resp=await fetch(cfg.url,{method:'POST',
+      headers:{'Content-Type':'application/json','Authorization':'Bearer '+cfg.key},
+      body:JSON.stringify({model:cfg.model,messages:[
+        {role:'system',content:SYSTEM_PROMPT},{role:'user',content:buildUserPrompt()}],
+        temperature:0.3,max_tokens:1200})});
+    if(!resp.ok)throw new Error('HTTP '+resp.status+'：'+(await resp.text()).slice(0,180));
+    const data=await resp.json(),content=data.choices?.[0]?.message?.content;
+    if(!content)throw new Error('接口未返回内容');
+    const parsed=JSON.parse(cleanJson(content));
+    if(!parsed.scores)throw new Error('返回格式不符合预期');
+    renderResult(parsed);
+    const text=$('transcript').value.trim(),ck=localCheck(text,elapsed,currentTopic.sec);
+    logs.push({date:new Date().toISOString().slice(0,16).replace('T',' '),topicId:currentTopic.id,
+      topicTitle:currentTopic.title,cat:currentTopic.cname,group:currentTopic.gname,
+      seconds:ck.seconds,chars:ck.chars,scores:parsed.scores,overall:parsed.overall,
+      topDims:(parsed.top_fixes||[]).map(f=>f.dim),nextDrill:parsed.next_drill||'',text});
+    save(LS.logs,logs);renderLog();
+  }catch(e){
+    $('resultArea').innerHTML=`<div class="err"><b>点评失败：</b>${String(e.message||e)}<br>
+      请检查：接口地址是否为 chat/completions 格式、API Key 是否有效、模型名是否正确、网络是否可达。</div>`;
+  }finally{btn.disabled=false}
+}
+$('gradeBtn').onclick=doGrade;
+
+/* ============================================================
+   记录
+   ============================================================ */
+function renderLog(){
+  const dims=['结构','结论位置','信息密度','口语化','时长','可执行性'];
+  $('stat').innerHTML=`<div class="s"><div class="n">${logs.length}</div><div class="l">累计练习</div></div>
+    <div class="s"><div class="n">${logs.length?Math.round(logs.reduce((a,b)=>a+(Number(b.overall)||0),0)/logs.length):'—'}</div><div class="l">平均分（仅参考）</div></div>
+    <div class="s"><div class="n">${logs.length?logs[logs.length-1].chars:0}</div><div class="l">最近字数</div></div>`;
+  let alert='';
+  if(logs.length>=3){
+    const weak=dims.filter(d=>logs.slice(-3).filter(l=>Number(l.scores[d])<6).length>=3);
+    if(weak.length)alert=`<div class="alert"><b>建议升级为专项训练：</b>${weak.join('、')}连续 3 轮低于 6 分。<br>
+      该维度应单独练：开口先给结论、开场压到 1 句、长句拆短等，各练 20 次。</div>`;
+  }
+  $('alertBox').innerHTML=alert;
+  if(!logs.length){$('logList').innerHTML='<div class="empty">还没有记录。<br>去题库选一道题，开口说一遍。</div>';return}
+  $('logList').innerHTML=[...logs].reverse().map(l=>`<div class="logrow">
+    <div class="lr-top"><div class="lr-t">${l.topicTitle}</div><div class="lr-d">${l.date}</div></div>
+    <div class="lr-scores">${dims.map(d=>`<span class="mini ${cls(Number(l.scores[d]))}">${d.slice(0,2)} ${l.scores[d]}</span>`).join('')}</div>
+    <div class="lr-fix">${l.group||''} · ${l.cat||''} · ${l.chars} 字 · ${l.seconds}s · 改动：${(l.topDims||[]).join('、')||'—'}
+      ${l.nextDrill?`<br>下轮盯：「${l.nextDrill}」`:''}</div></div>`).join('');
+}
+
+/* ============================================================
+   设置与绑定
+   ============================================================ */
+function openSettings(){
+  $('cfgUrl').value=cfg.url||'';$('cfgKey').value=cfg.key||'';
+  $('cfgModel').value=cfg.model||'';$('cfgWpm').value=String(cfg.wpm||220);
+  $('mask').classList.add('on');$('settings').classList.add('on')}
+function closeSettings(){$('mask').classList.remove('on');$('settings').classList.remove('on')}
+$('openSettings').onclick=openSettings;$('closeSettings').onclick=closeSettings;$('mask').onclick=closeSettings;
+$('saveSettings').onclick=()=>{
+  cfg={url:$('cfgUrl').value.trim()||'https://api.deepseek.com/chat/completions',
+    key:$('cfgKey').value.trim(),model:$('cfgModel').value.trim()||'deepseek-flash',
+    wpm:Number($('cfgWpm').value)||220};
+  save(LS.cfg,cfg);
+  if(currentTopic)$('budgetChars').textContent=Math.round(currentTopic.sec*cfg.wpm/60);
+  updateCount();closeSettings();toast('配置已保存到本机')};
+$('testConn').onclick=async()=>{
+  const url=$('cfgUrl').value.trim(),key=$('cfgKey').value.trim(),model=$('cfgModel').value.trim();
+  const box=$('testResult');
+  if(!key){box.innerHTML='<div class="err">请先填写 API Key</div>';return}
+  $('testConn').disabled=true;
+  box.innerHTML='<div class="loading"><span class="spin"></span>正在向服务端发最小请求…</div>';
+  try{
+    const r=await fetch(url,{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+key},
+      body:JSON.stringify({model:model||'deepseek-flash',messages:[{role:'user',content:'回复"OK"两个字'}],max_tokens:10})});
+    const raw=await r.text();
+    if(!r.ok){
+      let detail='';try{detail=JSON.parse(raw).error?.message||''}catch(e){detail=raw.slice(0,160)}
+      box.innerHTML=`<div class="err"><b>连接失败 · HTTP ${r.status}</b><br>${detail}<br><br>
+        401=Key 无效或已过期；404=接口地址不对；429=额度或频率限制。</div>`;
+    }else{
+      let content='';try{content=JSON.parse(raw).choices?.[0]?.message?.content||'(空)'}catch(e){content=raw.slice(0,80)}
+      box.innerHTML=`<div class="strength"><b>连接成功</b> · HTTP ${r.status} · 模型 ${model||'deepseek-flash'}<br>
+        服务端返回：${content.slice(0,60)}<br>说明接口地址、Key、模型名三项均可用。</div>`;
+    }
+  }catch(e){
+    box.innerHTML=`<div class="err"><b>请求未发出：</b>${String(e.message||e)}<br>
+      多为网络不通或浏览器 CORS 限制；纯前端直连第三方 API 受该服务商跨域策略约束。</div>`;
+  }finally{$('testConn').disabled=false}
+};
+$('clearLogs').onclick=()=>{if(!confirm('确认清空全部训练记录？此操作不可撤销。'))return;
+  logs=[];save(LS.logs,logs);renderLog();closeSettings();toast('记录已清空')};
+$('backHome').onclick=()=>switchView('view-home');
+$('backCats').onclick=()=>switchView('view-cats');
+$('backTopics').onclick=()=>switchView('view-topics');
+document.querySelectorAll('nav.tabbar button').forEach(b=>b.onclick=()=>{
+  if(b.dataset.view==='view-practice'&&!currentTopic){toast('请先从题库选一道题');switchView('view-home');return}
+  switchView(b.dataset.view)});
+document.querySelectorAll('[data-fold]').forEach(b=>b.onclick=()=>$(b.dataset.fold).classList.toggle('open'));
+
+$('promptView').textContent=SYSTEM_PROMPT;
+renderHome();renderLog();initRec();updateCount();
+</script>
+
+<script>
+/* PWA：Service Worker 注册 + 安装提示
+ * 仅在安全上下文（HTTPS / localhost）下生效；以 file:// 或 content:// 打开时静默跳过，
+ * 不影响原有功能。
+ */
+(function(){
+  // 已是独立窗口模式（从桌面图标启动）
+  const standalone = window.matchMedia('(display-mode: standalone)').matches
+    || window.navigator.standalone === true;
+
+  if ('serviceWorker' in navigator && window.isSecureContext) {
+    window.addEventListener('load', function(){
+      navigator.serviceWorker.register('./sw.js').catch(function(e){
+        // 注册失败不阻塞应用使用
+        console.warn('Service Worker 注册失败：', e && e.message);
+      });
+    });
+  }
+
+  // 监听安装提示（Chrome/Edge/Android）
+  let deferredPrompt = null;
+  window.addEventListener('beforeinstallprompt', function(e){
+    e.preventDefault();
+    deferredPrompt = e;
+    showInstallTip();
+  });
+
+  function showInstallTip(){
+    if (standalone || document.getElementById('pwaTip')) return;
+    const bar = document.createElement('div');
+    bar.id = 'pwaTip';
+    bar.style.cssText = 'position:fixed;left:12px;right:12px;bottom:calc(88px + env(safe-area-inset-bottom));' +
+      'background:#1f3d35;color:#fff;padding:11px 13px;border-radius:11px;font-size:12.5px;line-height:1.6;' +
+      'z-index:99;box-shadow:0 6px 22px rgba(0,0,0,.22);display:flex;gap:10px;align-items:center';
+    bar.innerHTML = '<span style="flex:1">把它装到桌面，打开更快，也不用再输网址。</span>' +
+      '<button id="pwaInstall" style="background:#fff;color:#1f3d35;border:none;border-radius:8px;' +
+      'padding:7px 12px;font-size:12.5px;font-weight:700">安装</button>' +
+      '<button id="pwaClose" style="background:transparent;color:#9fb8ae;border:none;font-size:16px;padding:0 2px">×</button>';
+    document.body.appendChild(bar);
+
+    document.getElementById('pwaClose').onclick = function(){ bar.remove(); };
+    document.getElementById('pwaInstall').onclick = async function(){
+      if (!deferredPrompt) { bar.remove(); return; }
+      deferredPrompt.prompt();
+      const { outcome } = await deferredPrompt.userChoice;
+      deferredPrompt = null;
+      bar.remove();
+    };
+  }
+
+  // iOS Safari 无 beforeinstallprompt，给出一次性文字指引
+  if (!standalone && /iPhone|iPad|iPod/.test(navigator.userAgent) && !deferredPrompt) {
+    if (!localStorage.getItem('pwa_ios_tip_shown')) {
+      setTimeout(function(){
+        const bar = document.createElement('div');
+        bar.style.cssText = 'position:fixed;left:12px;right:12px;bottom:calc(88px + env(safe-area-inset-bottom));' +
+          'background:#1f3d35;color:#fff;padding:11px 13px;border-radius:11px;font-size:12.5px;line-height:1.6;' +
+          'z-index:99;box-shadow:0 6px 22px rgba(0,0,0,.22)';
+        bar.innerHTML = '装到主屏：点底部「分享」→「添加到主屏幕」。<br>' +
+          '<span style="color:#9fb8ae">装好后从图标启动，全屏无地址栏。</span>' +
+          '<button id="iosTipClose" style="display:block;margin-top:8px;background:transparent;color:#8fb5a6;' +
+          'border:1px solid #3f6154;border-radius:7px;padding:5px 10px;font-size:12px">知道了</button>';
+        document.body.appendChild(bar);
+        document.getElementById('iosTipClose').onclick = function(){
+          localStorage.setItem('pwa_ios_tip_shown', '1');
+          bar.remove();
+        };
+      }, 2500);
+    }
+  }
+})();
+</script>
+
+</body>
+</html>
